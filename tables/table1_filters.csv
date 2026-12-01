@@ -1,0 +1,10 @@
+step,rows
+raw prices (503 tickers),2780092
+panel of 100 tickers,624900
+"floored days (kept, flagged)",6
+"zero-volume days (kept, flagged)",4
+rows without rv22 (first 21 dates per ticker),2100
+rows without y1 (last date per ticker),100
+rows without y5 (last 5 dates per ticker),500
+usable sample h = 1,622700
+usable sample h = 5,622300

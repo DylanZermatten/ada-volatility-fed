@@ -7,3 +7,5 @@ venv/
 .DS_Store
 Thumbs.db
 .env
+data/processed/*
+!data/processed/.gitkeep
