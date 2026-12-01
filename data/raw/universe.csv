@@ -1,0 +1,101 @@
+ticker,median_dollar_volume_first_year,name,sector
+MSFT,1988014245.9461212,Microsoft,Information Technology
+INTC,1217894126.3663292,Intel,Information Technology
+CSCO,1057375915.6957626,Cisco,Information Technology
+GE,745797068.3611069,GE Aerospace,Industrials
+IBM,715379938.4170227,IBM,Information Technology
+AMGN,636901865.1584625,Amgen,Health Care
+C,631675257.9037476,Citigroup,Financials
+KLAC,616017323.5750198,KLA Corporation,Information Technology
+AMAT,604422090.1913643,Applied Materials,Information Technology
+QCOM,497189834.0538025,Qualcomm,Information Technology
+PFE,496611144.9700527,Pfizer,Health Care
+ORCL,483253635.55908203,Oracle Corporation,Information Technology
+WMT,455764394.78588104,Walmart,Consumer Staples
+JNJ,430598537.67967224,Johnson & Johnson,Health Care
+BAC,418608677.7481079,Bank of America,Financials
+XOM,408390367.4015045,ExxonMobil,Energy
+AIG,396643958.5467529,American International Group,Financials
+EBAY,356649585.6215615,eBay Inc.,Consumer Discretionary
+HD,351663474.4621277,Home Depot (The),Consumer Discretionary
+MRK,347961471.04891205,Merck & Co.,Health Care
+JCI,347503440.19130516,Johnson Controls,Industrials
+MO,324768667.19112396,Altria,Consumer Staples
+PG,318766108.35762024,Procter & Gamble,Consumer Staples
+GS,296780811.0984802,Goldman Sachs,Financials
+JPM,291795158.7753296,JPMorgan Chase,Financials
+TXN,265310849.90119934,Texas Instruments,Information Technology
+VZ,257705148.88210106,Verizon,Communication Services
+MMM,253493042.86660957,3M,Industrials
+KO,246180000.89111328,Coca-Cola Company (The),Consumer Staples
+NVDA,236525470.11977434,Nvidia,Information Technology
+MS,234843123.92425537,Morgan Stanley,Financials
+T,231306467.23153687,AT&T,Communication Services
+WFC,224108044.93083954,Wells Fargo,Financials
+PEP,216199830.78575134,PepsiCo,Consumer Staples
+BMY,214085412.43858337,Bristol Myers Squibb,Health Care
+CVX,213120017.94166565,Chevron Corporation,Energy
+LLY,212260390.51055908,Lilly (Eli),Health Care
+BIIB,208243530.18741608,Biogen,Health Care
+LOW,194620509.9264145,Lowe's,Consumer Discretionary
+ABT,184383893.97618866,Abbott Laboratories,Health Care
+AXP,178771943.51382446,American Express,Financials
+MU,178489683.33997726,Micron Technology,Information Technology
+UNH,175098299.28779602,UnitedHealth Group,Health Care
+COST,170308521.83685303,Costco,Consumer Staples
+HPQ,170041536.44113255,HP Inc.,Information Technology
+NOC,167666577.48138428,Northrop Grumman,Industrials
+MDT,166962943.20430756,Medtronic,Health Care
+TGT,158732340.6692505,Target Corporation,Consumer Staples
+RTX,158379581.97393417,RTX Corporation,Industrials
+LMT,149394150.67253113,Lockheed Martin,Industrials
+COF,149348114.36100006,Capital One,Financials
+SLB,146322203.09085846,Schlumberger,Energy
+BBY,145901858.88040066,Best Buy,Consumer Discretionary
+DIS,141618960.09762478,Walt Disney Company (The),Communication Services
+MSI,138961104.07273674,Motorola Solutions,Information Technology
+CAH,137639023.5080719,Cardinal Health,Health Care
+FITB,136487893.72406006,Fifth Third Bancorp,Financials
+GEN,135374243.17626953,Gen Digital,Information Technology
+BAX,134825906.113369,Baxter International,Health Care
+INTU,133670333.27178955,Intuit,Information Technology
+BA,130340456.7314148,Boeing,Industrials
+OMC,128202817.7936554,Omnicom Group,Communication Services
+GD,126550226.31454468,General Dynamics,Industrials
+NEM,126158722.00641632,Newmont,Materials
+GILD,126109079.13093567,Gilead Sciences,Health Care
+MCD,123500137.774086,McDonald's,Consumer Discretionary
+UPS,123411160.2394104,United Parcel Service,Industrials
+DUK,120444146.9790268,Duke Energy,Utilities
+F,116092557.75127411,Ford Motor Company,Consumer Discretionary
+AMZN,115764400.52050352,Amazon,Consumer Discretionary
+IP,112893275.87461376,International Paper,Materials
+FLEX,107262127.93903351,Flex Ltd.,Information Technology
+ADBE,105431437.55054474,Adobe Inc.,Information Technology
+HON,104337702.97223854,Honeywell Technologies,Industrials
+ADI,104117795.73440552,Analog Devices,Information Technology
+CL,102679321.26159668,Colgate-Palmolive,Consumer Staples
+NTAP,96580513.70372772,NetApp,Information Technology
+CAT,96086447.30377197,Caterpillar Inc.,Industrials
+AAPL,95513115.87309837,Apple Inc.,Information Technology
+MCHP,95336033.1659317,Microchip Technology,Information Technology
+MRSH,91584509.4619751,Marsh McLennan,Financials
+COP,91502362.74894333,ConocoPhillips,Energy
+ADP,90690285.52437115,Automatic Data Processing,Industrials
+BNY,89958804.42718697,BNY Mellon,Financials
+DD,87485990.21520615,DuPont,Industrials
+USB,85968278.6576271,U.S. Bancorp,Financials
+KMB,82712050.49306488,Kimberly-Clark,Consumer Staples
+PAYX,82570586.43007278,Paychex,Industrials
+ALL,81881259.308815,Allstate,Financials
+APA,81439277.19311714,APA Corporation,Energy
+AZO,81126701.46408081,AutoZone,Consumer Discretionary
+SBUX,79837937.14065552,Starbucks,Consumer Discretionary
+EMR,78599670.74260712,Emerson Electric,Industrials
+FDX,78092920.0778408,FedEx,Industrials
+MRVL,77412751.80721283,Marvell Technology,Information Technology
+LEN,76552031.7018776,Lennar,Consumer Discretionary
+PRU,76052079.31728363,Prudential Financial,Financials
+ELV,75108734.10186768,Elevance Health,Health Care
+COR,73990727.05459595,Cencora,Health Care
+NKE,73462279.89578247,"Nike, Inc.",Consumer Discretionary
