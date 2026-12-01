@@ -97,3 +97,95 @@ def download_all() -> None:
     (report := quality_report(prices)).to_csv(RAW / "data_quality.csv", index=False)
     select_universe(prices, report, members).to_csv(RAW / "universe.csv", index=False)
     download_sep_vintages()
+    build_fomc_calendar().to_csv(RAW / "fomc_calendar.csv", index=False)
+
+
+# --- FOMC calendar (added 2026-12-01 by Claude Code at Dylan Zermatten's request) ---------
+FED = "https://www.federalreserve.gov/monetarypolicy/"
+MONTHS = {m[:3]: i for i, m in enumerate(["January", "February", "March", "April", "May", "June", "July",
+          "August", "September", "October", "November", "December"], start=1)}
+
+
+def page_lines(url: str) -> list[str]:
+    """Visible text of a Fed page, one non-empty line per HTML text node."""
+    import html, re, requests
+    r = requests.get(url, headers={"User-Agent": "ADA-course-project"}, timeout=60)
+    r.raise_for_status()
+    s = re.sub(r"<script.*?</script>|<style.*?</style>", " ", r.text, flags=re.S)
+    s = html.unescape(re.sub(r"<[^>]+>", "\n", s))
+    return [" ".join(x.split()) for x in s.split("\n") if x.strip()]
+
+
+def meeting_dates(when: str, year: int) -> tuple:
+    """'January 29-30', 'July 31-August 1', 'Apr/May 30-1', 'March 19' -> (start, end)."""
+    import re
+    w = re.sub(r"\(.*?\)|\*|Meeting|Conference Call", "", when).strip()
+    if m := re.fullmatch(r"(\w+)/(\w+) (\d+)-(\d+)", w):
+        m1, m2, d1, d2 = m.groups()
+    elif m := re.fullmatch(r"(\w+) (\d+)-(\w+) (\d+)", w):
+        m1, d1, m2, d2 = m.groups()
+    elif m := re.fullmatch(r"(\w+) (\d+)-(\d+)", w):
+        m1, d1, d2 = m.groups(); m2 = m1
+    elif m := re.fullmatch(r"(\w+) (\d+)", w):
+        m1, d1 = m.groups(); m2, d2 = m1, d1
+    else:
+        raise ValueError(f"cannot read meeting date {when!r}")
+    f = lambda mo, d: pd.Timestamp(year, MONTHS[mo[:3]], int(d))  # noqa: E731
+    return f(m1, d1), f(m2, d2)
+
+
+ANNOUNCED_SEP = {pd.Timestamp("2020-03-18"):  # "March 17-18*" on the calendar published in advance
+                 "https://web.archive.org/web/20200203230932/https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"}
+
+
+def parse_blocks(heads: list, lines: list, year: int, url: str) -> list[dict]:
+    """One row per meeting block; scheduled = regular meeting with a statement; sep from SEP links.
+
+    A cancelled meeting (17-18 March 2020) stays as scheduled = 1, cancelled = 1: it was on the calendar
+    published in advance; sep = 1 when that calendar announced a SEP (decisions of Dylan Q1b and Q8b,
+    2026-12-01, analysis plan B2). The historical page shows no SEP marker for it, so the announced SEP
+    comes from ANNOUNCED_SEP (calendar archived on 2020-02-03)."""
+    import re
+    rows = []
+    for (k, when), nxt in zip(heads, [h[0] for h in heads[1:]] + [len(lines)]):
+        block, low = lines[k + 1:nxt], when.lower()
+        cancelled = "cancelled" in low                  # on the published calendar, but not held
+        start, end = meeting_dates(when, year)
+        regular = not any(w in low for w in ("unscheduled", "notation", "conference call"))
+        rel = [re.search(r"Released ([A-Z][a-z]+)\.? (\d{1,2}), (\d{4})", x) for x in block]
+        rel = next((pd.Timestamp(int(m[3]), MONTHS[m[1][:3]], int(m[2])) for m in rel if m), pd.NaT)
+        rows.append({"date": end, "start_date": start,
+                     "scheduled": int(cancelled or (regular and any(x.startswith("Statement") for x in block))),
+                     "sep": int(when.endswith("*") or any("SEP" in x or "Projection" in x for x in block)
+                                or (cancelled and end in ANNOUNCED_SEP)),
+                     "minutes_release": rel, "cancelled": int(cancelled), "source_url": url})
+    return rows
+
+
+def build_fomc_calendar(first: int = 2002, last: int = 2026) -> pd.DataFrame:
+    """FOMC meetings from the Fed website: yearly historical pages, then the current calendar page."""
+    import re
+    rows = []
+    for y in range(first, 2021):
+        url = f"{FED}fomchistorical{y}.htm"
+        L = page_lines(url)
+        heads = [(k, x[: -len(f" - {y}")]) for k, x in enumerate(L)
+                 if x.endswith(f" - {y}") and not x.startswith("The Fed")]
+        rows += parse_blocks(heads, L, y, url)
+        time.sleep(1)
+    url = f"{FED}fomccalendars.htm"
+    L, heads, year = page_lines(url), {}, None
+    mon = r"(January|February|March|April|May|June|July|August|September|October|November|December|[A-Z][a-z]{2}/[A-Z][a-z]{2})"
+    for k, x in enumerate(L):
+        if m := re.fullmatch(r"(\d{4}) FOMC Meetings", x):
+            year = int(m[1]); heads.setdefault(year, []); continue
+        if year and 2021 <= year <= last and re.fullmatch(mon, x):
+            heads[year].append((k, f"{x} {L[k + 1]}"))
+    for y, h in heads.items():
+        if 2021 <= y <= last:
+            h = [(k + 1, w) for k, w in h]               # block starts after the day line
+            rows += parse_blocks(h, L, y, url)
+    cal = pd.DataFrame(rows).sort_values("date").reset_index(drop=True)
+    cal = cal[(cal["date"].dt.year >= first) & (cal["date"].dt.year <= last)]
+    assert not cal["date"].duplicated().any()
+    return cal[["date", "start_date", "scheduled", "sep", "minutes_release", "cancelled", "source_url"]]

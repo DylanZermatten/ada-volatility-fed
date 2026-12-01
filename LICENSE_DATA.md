@@ -19,7 +19,7 @@ This file states where each file comes from and which terms apply. It does not r
 
 - Source: Board of Governors of the Federal Reserve System, https://www.federalreserve.gov
 - `sep_manual_2015-12-16.csv`: values typed by hand from the projection tables of 16 December 2015 (the URL of each value is in the `source` column).
-- The FOMC meeting calendar (to be added to `data/raw/`) is built from the FOMC calendar pages of the same website.
+- `fomc_calendar.csv`: FOMC meetings 2002–2026 read on 2026-12-01 from https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm (2021–2026) and the yearly pages linked from https://www.federalreserve.gov/monetarypolicy/fomc_historical.htm (2002–2020); the page of each meeting is in the `source_url` column. The meeting of 17-18 March 2020, cancelled but on the calendar published in advance, is kept with `cancelled = 1` and `sep = 1` (SEP announced by that calendar) (calendar archived on 2020-02-03: https://web.archive.org/web/20200203230932/https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm).
 - Disclaimer and terms: https://www.federalreserve.gov/disclaimer.htm
 
 ## 4. List of S&P 500 members: Wikipedia
@@ -42,5 +42,6 @@ This file states where each file comes from and which terms apply. It does not r
 | `sep_core_pce.csv` | FRED/ALFRED `JCXFECTM` (2) | 2026-11-03 | `a42742715a8cfcfd392dd2df0e894ab8138460d8c217dca61dc193d3cd0d44fe` |
 | `sep_ffr.csv` | FRED/ALFRED `FEDTARCTM` (2) | 2026-11-03 | `5b5e3ec9cb0ec6f8120687ebe6b2c7f2fc4455dcb286e3a246b1ba8214a2dd77` |
 | `sep_manual_2015-12-16.csv` | Federal Reserve Board (3) | 2026-11-03 | `8e24b921af4011d0bd9328b8fc4b29947517554418170a87d5ff9a5939e193d2` |
+| `fomc_calendar.csv` | Federal Reserve Board (3) | built on 2026-12-01 | `52bedf2ac42136125b504ecb9309bb454f5b6f29b4342d107e6cfbf6c5c41faa` |
 
 The code checks every SHA-256 value above before using the data (`check_snapshot()` in `code/src/config.py`).

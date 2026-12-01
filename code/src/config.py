@@ -34,7 +34,8 @@ SNAPSHOT_SHA256 = {
     "sep_core_pce.csv": "a42742715a8cfcfd392dd2df0e894ab8138460d8c217dca61dc193d3cd0d44fe",
     "sep_ffr.csv": "5b5e3ec9cb0ec6f8120687ebe6b2c7f2fc4455dcb286e3a246b1ba8214a2dd77",
     "sep_manual_2015-12-16.csv": "8e24b921af4011d0bd9328b8fc4b29947517554418170a87d5ff9a5939e193d2",
-}  # the FOMC calendar file will be added here once frozen
+    "fomc_calendar.csv": "52bedf2ac42136125b504ecb9309bb454f5b6f29b4342d107e6cfbf6c5c41faa",  # built 2026-12-01 from federalreserve.gov
+}
 
 # --- Sample and calendar.
 FIRST_DATE = "2002-01-02"

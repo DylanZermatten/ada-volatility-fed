@@ -1,0 +1,108 @@
+"""Fed variables: FOMC calendar indicators and the size of SEP revisions.
+
+Origin: written by Claude Code (Anthropic) on 2026-12-01 at Dylan Zermatten's request
+("fed_features.py: SEP grid, revisions, R_k, sep_rev, fomc_next_h, sep_next_h"), reviewed by Dylan.
+Rules: e-mail to the supervisor of 13 Nov. 2026 and docs/analysis_plan.md (item 12).
+Units and timing: projections in percentage points; revisions in points; R_k and sep_rev have no unit
+(multiples of the training std). fomc_next_h / sep_next_h are 0/1 and known at the close of t because
+the calendar is published in advance; sep_rev is known at the close of the publication day (release at 2 p.m.).
+"""
+import numpy as np
+import pandas as pd
+
+from .config import RAW, SEP_SIGNAL_DAYS
+SERIES = ("unemp", "gdp", "pce", "core_pce")
+MANUAL_DATE = pd.Timestamp("2015-12-16")      # SEP missing from ALFRED, typed from the Fed tables
+FIRST_SEP, SEP_ON_MEETING_DAY = pd.Timestamp("2007-11-20"), pd.Timestamp("2011-04-27")
+_REMOVED = np.inf                              # marks an explicit empty value of ALFRED
+
+
+def sep_grid() -> dict:
+    """Per series: publication x target year, carried forward; an explicit empty value is never carried."""
+    raw = {s: pd.read_csv(RAW / f"sep_{s}.csv", parse_dates=["realtime_start", "date"]) for s in SERIES}
+    pubs = sorted(set().union(*(set(d["realtime_start"]) for d in raw.values())))
+    manual = pd.read_csv(RAW / "sep_manual_2015-12-16.csv", parse_dates=["date"])
+    grid = {}
+    for s, d in raw.items():
+        g = (d.assign(value=d["value"].fillna(_REMOVED), year=d["date"].dt.year)
+             .pivot(index="realtime_start", columns="year", values="value")
+             .reindex(pubs).ffill())                # ALFRED vintages only, so Dec. 2015 does not leak forward
+        m = manual[manual["series"] == s]
+        g.loc[MANUAL_DATE] = pd.Series(m["value"].to_numpy(), index=m["date"].dt.year.to_numpy())
+        grid[s] = g.sort_index().replace(_REMOVED, np.nan)
+        assert len(grid[s]) == 76 and not grid[s].index.duplicated().any()
+    years = sorted(set().union(*(g.columns for g in grid.values())))
+    return {s: g.reindex(columns=years) for s, g in grid.items()}
+
+
+def revisions(grid: dict) -> dict:
+    """Projection at k minus projection at k-1, same target year; first appearance = NaN."""
+    return {s: g - g.shift(1) for s, g in grid.items()}
+
+
+def train_sd(revs: dict, as_of_year: int) -> pd.Series:
+    """Std of all revisions of each series published before 1 January of `as_of_year`."""
+    cut = pd.Timestamp(f"{as_of_year}-01-01")
+    return pd.Series({s: np.nanstd(r[r.index < cut].to_numpy(), ddof=1) for s, r in revs.items()})
+
+
+def revision_index(as_of_year: int, revs: dict | None = None) -> pd.Series:
+    """R_k: mean over the 4 series and the common target years of |revision| / training std."""
+    revs = revs if revs is not None else revisions(sep_grid())
+    sd = train_sd(revs, as_of_year)
+    scaled = {s: r.abs() / sd[s] for s, r in revs.items()}
+    common = np.logical_and.reduce([v.notna().to_numpy() for v in scaled.values()])
+    stack = np.where(common, np.stack([v.to_numpy() for v in scaled.values()]), 0.0)  # series x pubs x years
+    n = common.sum(axis=1).astype(float)                                  # common target years per pub
+    per_pub = (stack.sum(axis=2) / np.where(n > 0, n, np.nan)).mean(axis=0)   # NaN if no common year
+    out = pd.Series(per_pub, index=next(iter(revs.values())).index, name="R")
+    assert out.isna().sum() == 1 and out.isna().iloc[0], "only the first publication may lack a revision"
+    return out.dropna()                                                   # drops 2007-11-20 only
+
+
+def sep_rev(dates, as_of_year: int, revs: dict | None = None) -> pd.Series:
+    """x_t (no unit) = R_k on the 5 closes starting with the close of publication day k; 0 elsewhere.
+
+    Known at the close of t: R_k uses publications up to k and a std from publications before `as_of_year`."""
+    dates, x = pd.DatetimeIndex(dates), np.zeros(len(dates))
+    for day, r in revision_index(as_of_year, revs).items():
+        i = int(dates.searchsorted(day))            # publication day, or the next close if closed
+        if i < len(dates):
+            assert (x[i:i + SEP_SIGNAL_DAYS] == 0).all(), f"overlapping SEP signals at {day.date()}"
+            x[i:i + SEP_SIGNAL_DAYS] = r
+    return pd.Series(x, index=dates, name=f"sep_rev_{as_of_year}")
+
+
+def _next_h(dates, events, h: int) -> pd.Series:
+    """0/1 at origin t (close of t): an event falls on one of the trading days t+1, ..., t+h."""
+    dates = pd.DatetimeIndex(dates)
+    ev = pd.DatetimeIndex([e for e in events if dates[0] <= e <= dates[-1]])
+    assert ev.isin(dates).all(), "an event date is not a trading day"
+    x = np.zeros(len(dates), dtype=np.int8)
+    for p in dates.get_indexer(ev):
+        x[max(p - h, 0):p] = 1
+    return pd.Series(x, index=dates)
+
+
+def load_calendar() -> pd.DataFrame:
+    return pd.read_csv(RAW / "fomc_calendar.csv", parse_dates=["date", "start_date", "minutes_release"])
+
+
+def fomc_next_h(dates, h: int, cal: pd.DataFrame | None = None) -> pd.Series:
+    cal = load_calendar() if cal is None else cal
+    return _next_h(dates, cal.loc[cal["scheduled"] == 1, "date"], h).rename(f"fomc_next_{h}")
+
+
+def sep_publication_dates(cal: pd.DataFrame) -> pd.Series:
+    """SEP day for sep_next_h: minutes release before 2011-04-27, meeting day afterwards.
+
+    Includes the SEP announced for the cancelled meeting of 18 March 2020 (calendar known in advance,
+    decision Q8b of 2026-12-01), which has no publication and no revision."""
+    s = cal[(cal["sep"] == 1) & (cal["scheduled"] == 1)]
+    return s["minutes_release"].where(s["date"] < SEP_ON_MEETING_DAY, s["date"])
+
+
+def sep_next_h(dates, h: int, cal: pd.DataFrame | None = None) -> pd.Series:
+    pub = sep_publication_dates(load_calendar() if cal is None else cal)
+    assert pub.min() >= FIRST_SEP
+    return _next_h(dates, pub, h).rename(f"sep_next_{h}")
