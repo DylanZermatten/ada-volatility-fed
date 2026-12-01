@@ -29,10 +29,10 @@ On Linux (e.g. Nuvolos), install the CPU build of PyTorch first: `pip install to
 
 | Notebook | Mac | Nuvolos |
 |---|---|---|
-| `01_get_data` | 11 s | to be measured |
-| `02_clean_merge` | 15 s | to be measured |
+| `01_get_data` | 13 s | to be measured |
+| `02_clean_merge` | 14 s | to be measured |
 | `03_features_eda` | to be measured | to be measured |
-| `04_har` | to be measured | to be measured |
+| `04_har` | 3 min 38 s | to be measured |
 | `05_lstm_walkforward` | 3 min 3 s (first window only) | to be measured |
 | `06_evaluation` | to be measured | to be measured |
 | `07_figures_tables` | to be measured | to be measured |

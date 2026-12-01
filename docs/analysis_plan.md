@@ -70,3 +70,7 @@ Written on 2026-12-01 before any HAR, loss or test result. The decisions below a
 
 - DM results recomputed without the floored days (3 targets at h = 1 and 15 at h = 5 in the test period). Decision of Dylan, 1.12.2026 (Q2a).
 - June 2020: see B1 (only robustness check on this revision). Decision of Dylan, 1.12.2026 (Q4a).
+
+## Dated changes after the freeze
+
+- 2026-12-01, 17:40: revision test (main: pooled HAR; complementary: per-stock HAR* with one common coefficient), estimation sample of the revision comparison, Driscoll-Kraay standard errors. See the dated note `docs/plan-change-2026-12-01.md`; the section of 2026-12-01 above is unchanged.

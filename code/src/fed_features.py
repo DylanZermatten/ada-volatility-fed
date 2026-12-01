@@ -40,16 +40,19 @@ def revisions(grid: dict) -> dict:
     return {s: g - g.shift(1) for s, g in grid.items()}
 
 
-def train_sd(revs: dict, as_of_year: int) -> pd.Series:
-    """Std of all revisions of each series published before 1 January of `as_of_year`."""
+def train_sd(revs: dict, as_of_year: int, exclude=()) -> pd.Series:
+    """Std of all revisions of each series published before 1 January of `as_of_year`.
+
+    `exclude`: publication dates left out of the std (June 2020 robustness, analysis plan B1)."""
     cut = pd.Timestamp(f"{as_of_year}-01-01")
-    return pd.Series({s: np.nanstd(r[r.index < cut].to_numpy(), ddof=1) for s, r in revs.items()})
+    keep = lambda r: (r.index < cut) & ~r.index.isin(pd.DatetimeIndex(exclude))  # noqa: E731
+    return pd.Series({s: np.nanstd(r[keep(r)].to_numpy(), ddof=1) for s, r in revs.items()})
 
 
-def revision_index(as_of_year: int, revs: dict | None = None) -> pd.Series:
+def revision_index(as_of_year: int, revs: dict | None = None, exclude=()) -> pd.Series:
     """R_k: mean over the 4 series and the common target years of |revision| / training std."""
     revs = revs if revs is not None else revisions(sep_grid())
-    sd = train_sd(revs, as_of_year)
+    sd = train_sd(revs, as_of_year, exclude)
     scaled = {s: r.abs() / sd[s] for s, r in revs.items()}
     common = np.logical_and.reduce([v.notna().to_numpy() for v in scaled.values()])
     stack = np.where(common, np.stack([v.to_numpy() for v in scaled.values()]), 0.0)  # series x pubs x years
@@ -60,12 +63,12 @@ def revision_index(as_of_year: int, revs: dict | None = None) -> pd.Series:
     return out.dropna()                                                   # drops 2007-11-20 only
 
 
-def sep_rev(dates, as_of_year: int, revs: dict | None = None) -> pd.Series:
+def sep_rev(dates, as_of_year: int, revs: dict | None = None, exclude=()) -> pd.Series:
     """x_t (no unit) = R_k on the 5 closes starting with the close of publication day k; 0 elsewhere.
 
     Known at the close of t: R_k uses publications up to k and a std from publications before `as_of_year`."""
     dates, x = pd.DatetimeIndex(dates), np.zeros(len(dates))
-    for day, r in revision_index(as_of_year, revs).items():
+    for day, r in revision_index(as_of_year, revs, exclude).items():
         i = int(dates.searchsorted(day))            # publication day, or the next close if closed
         if i < len(dates):
             assert (x[i:i + SEP_SIGNAL_DAYS] == 0).all(), f"overlapping SEP signals at {day.date()}"
