@@ -1,0 +1,12 @@
+# created: 2026-12-02T14:40:48
+# commit: 77c388624df11aff77d10da43e937e79da255865 + uncommitted changes
+# note: computing time of each LSTM run
+run,config,horizons,tasks,trained,skipped,busy,wall_seconds,task_seconds_sum,processes,protocol,machine,finished
+grid base,u32-lr0.001-d0,1,57,57,0,0,2547,7548,3,2026-12-02-review,"Darwin x86_64, 1 PyTorch thread per process",2026-12-02 12:03
+grid base,u16-lr0.001-d0,5,57,57,0,0,1228,3532,3,2026-12-02-review,"Darwin x86_64, 1 PyTorch thread per process",2026-12-02 12:23
+grid calendar,u32-lr0.001-d0,1,57,57,0,0,2971,8684,3,2026-12-02-review,"Darwin x86_64, 1 PyTorch thread per process",2026-12-02 13:13
+grid calendar,u16-lr0.001-d0,5,57,57,0,0,1280,3773,3,2026-12-02-review,"Darwin x86_64, 1 PyTorch thread per process",2026-12-02 13:34
+grid calendar08,u32-lr0.001-d0,1,33,33,0,0,1380,3987,3,2026-12-02-review,"Darwin x86_64, 1 PyTorch thread per process",2026-12-02 13:57
+grid calendar08,u16-lr0.001-d0,5,33,33,0,0,663,1918,3,2026-12-02-review,"Darwin x86_64, 1 PyTorch thread per process",2026-12-02 14:08
+grid calendar_sep,u32-lr0.001-d0,1,33,33,0,0,1257,3630,3,2026-12-02-review,"Darwin x86_64, 1 PyTorch thread per process",2026-12-02 14:29
+grid calendar_sep,u16-lr0.001-d0,5,33,33,0,0,664,1926,3,2026-12-02-review,"Darwin x86_64, 1 PyTorch thread per process",2026-12-02 14:40

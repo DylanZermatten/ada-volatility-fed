@@ -21,6 +21,8 @@ PROCESSED = DATA / "processed"
 FORECASTS = ROOT / "outputs" / "forecasts"
 FIGURES = ROOT / "figures"
 TABLES = ROOT / "tables"
+for _d in (PROCESSED, FORECASTS, FIGURES, TABLES, ROOT / "outputs" / "logs"):   # fresh clone: output folders
+    _d.mkdir(parents=True, exist_ok=True)
 
 # --- Reference data snapshot (notes/data-snapshot-2026-11-30.md).
 SNAPSHOT_SHA256 = {

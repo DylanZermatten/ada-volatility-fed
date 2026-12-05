@@ -1,22 +1,22 @@
-# created: 2026-12-01T17:46:44
-# commit: 3cbc41f662b4700fb2476adf9c4c5986565be39c + uncommitted changes
+# created: 2026-12-02T10:59:33
+# commit: 77c388624df11aff77d10da43e937e79da255865 + uncommitted changes
 # seed: 42
 # period: 2008-01-02 to 2026-11-02
 # nw_lag: max(h-1, floor(4 (T/100)^(2/9)))
 test,family,A,B,mean_d,stat,pvalue,lag,T,loss,h,n_rows,p_holm,holm_note
-T3,main,HAR* (per_stock) + calendar,HAR* (per_stock),-0.00045025708699358017,-1.4717497242675206,0.1410884746084277,9,4738,qlike,1,473800,,"pending: needs T1, T2 (LSTM forecasts)"
-T3 without floored days,robustness,HAR* (per_stock) + calendar,HAR* (per_stock),-0.00045022934888470326,-1.4716559190424496,0.14111381690013133,9,4738,qlike,1,473797,,outside Holm
-T3,main,HAR* (per_stock) + calendar,HAR* (per_stock),-1.5249579900631908e-09,-0.2360336800041031,0.8134065355516115,9,4738,mse,1,473800,,"pending: needs T1, T2 (LSTM forecasts)"
-T3 without floored days,robustness,HAR* (per_stock) + calendar,HAR* (per_stock),-1.5248635159790347e-09,-0.23601904971137896,0.8134178881726777,9,4738,mse,1,473797,,outside Holm
+T3,main,HAR* (per_stock) + calendar,HAR* (per_stock),-0.0003087925865868554,-1.0897402628410648,0.2758275748772574,9,4738,qlike,1,473800,,"pending: needs T1, T2 (LSTM forecasts)"
+T3 without floored days,robustness,HAR* (per_stock) + calendar,HAR* (per_stock),-0.0003087657733222605,-1.0896429573557564,0.2758704525013821,9,4738,qlike,1,473797,,outside Holm
+T3,main,HAR* (per_stock) + calendar,HAR* (per_stock),1.1811294743705264e-09,0.19821406584024825,0.842877582869869,9,4738,mse,1,473800,,"pending: needs T1, T2 (LSTM forecasts)"
+T3 without floored days,robustness,HAR* (per_stock) + calendar,HAR* (per_stock),1.1812237603295982e-09,0.19822988422006788,0.8428652071656265,9,4738,mse,1,473797,,outside Holm
 per-stock vs pooled HAR,exploratory,per-stock HAR,pooled HAR,0.0008105686237520009,2.667116335134383,0.007650518446690575,9,4738,qlike,1,473800,,outside Holm
-pooled HAR + calendar vs pooled HAR,exploratory,pooled HAR + calendar,pooled HAR,-0.0005434391796687219,-1.8699613276322544,0.061489188354233774,9,4738,qlike,1,473800,,outside Holm
+pooled HAR + calendar vs pooled HAR,exploratory,pooled HAR + calendar,pooled HAR,-0.0004054236657518658,-1.5194831601471934,0.12864092365352442,9,4738,qlike,1,473800,,outside Holm
 per-stock vs pooled HAR,exploratory,per-stock HAR,pooled HAR,-6.215091058227988e-09,-0.5716944393445571,0.5675290022964476,9,4738,mse,1,473800,,outside Holm
-pooled HAR + calendar vs pooled HAR,exploratory,pooled HAR + calendar,pooled HAR,-7.800375240038563e-09,-1.3202247801250917,0.18675998086199963,9,4738,mse,1,473800,,outside Holm
-T4,main,HAR* (per_stock) + calendar,HAR* (per_stock),-0.0005387844898732503,-1.2848523815245974,0.19884387373157164,9,4734,qlike,5,473400,,"pending: needs T1, T2 (LSTM forecasts)"
-T4 without floored days,robustness,HAR* (per_stock) + calendar,HAR* (per_stock),-0.0005343668951147,-1.2753143778655582,0.20219799071662314,9,4734,qlike,5,473385,,outside Holm
-T4,main,HAR* (per_stock) + calendar,HAR* (per_stock),3.825738520933955e-10,0.1766903096384712,0.8597516529044147,9,4734,mse,5,473400,,"pending: needs T1, T2 (LSTM forecasts)"
-T4 without floored days,robustness,HAR* (per_stock) + calendar,HAR* (per_stock),3.8328913257801367e-10,0.1770210078045331,0.8594918883254593,9,4734,mse,5,473385,,outside Holm
+pooled HAR + calendar vs pooled HAR,exploratory,pooled HAR + calendar,pooled HAR,-5.391801342910824e-09,-0.9838214252095109,0.3252033229561395,9,4738,mse,1,473800,,outside Holm
+T4,main,HAR* (per_stock) + calendar,HAR* (per_stock),-0.0004990130645571358,-1.2210197502840314,0.22207854195138577,9,4734,qlike,5,473400,,"pending: needs T1, T2 (LSTM forecasts)"
+T4 without floored days,robustness,HAR* (per_stock) + calendar,HAR* (per_stock),-0.0004946015533555921,-1.2112247109154826,0.2258092945887894,9,4734,qlike,5,473385,,outside Holm
+T4,main,HAR* (per_stock) + calendar,HAR* (per_stock),8.648856108824372e-10,0.4189365369923189,0.6752625137566397,9,4734,mse,5,473400,,"pending: needs T1, T2 (LSTM forecasts)"
+T4 without floored days,robustness,HAR* (per_stock) + calendar,HAR* (per_stock),8.655994606986068e-10,0.419283293538792,0.6750091046965823,9,4734,mse,5,473385,,outside Holm
 per-stock vs pooled HAR,exploratory,per-stock HAR,pooled HAR,0.0013756008512592302,2.274553271393977,0.02293274199383437,9,4734,qlike,5,473400,,outside Holm
-pooled HAR + calendar vs pooled HAR,exploratory,pooled HAR + calendar,pooled HAR,-0.0005478986895461203,-1.4569631689312945,0.14512654727550636,9,4734,qlike,5,473400,,outside Holm
+pooled HAR + calendar vs pooled HAR,exploratory,pooled HAR + calendar,pooled HAR,-0.0005104177703920102,-1.4019311616970458,0.16093580397697183,9,4734,qlike,5,473400,,outside Holm
 per-stock vs pooled HAR,exploratory,per-stock HAR,pooled HAR,-2.36952393842481e-09,-0.2504944375555651,0.8022050058038261,9,4734,mse,5,473400,,outside Holm
-pooled HAR + calendar vs pooled HAR,exploratory,pooled HAR + calendar,pooled HAR,-2.0183742299201774e-09,-1.4932180402225461,0.13538012133278318,9,4734,mse,5,473400,,outside Holm
+pooled HAR + calendar vs pooled HAR,exploratory,pooled HAR + calendar,pooled HAR,-1.602217315561859e-09,-1.2968166073048353,0.1946942951301358,9,4734,mse,5,473400,,outside Holm

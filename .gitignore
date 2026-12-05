@@ -9,4 +9,5 @@ Thumbs.db
 .env
 data/processed/*
 !data/processed/.gitkeep
-outputs/forecasts/
+outputs/
+tables/*.lock

@@ -1,0 +1,12 @@
+# created: 2026-12-02T23:19:00
+# commit: 77c388624df11aff77d10da43e937e79da255865 + uncommitted changes
+# note: exploratory, list B5
+pair,period,mean_d,stat,pvalue,lag,T,loss,h,n_rows,holm
+LSTM + calendar vs LSTM,2008-2026,-0.002485222496441962,-3.131770527257119,0.0017375562467073246,9,4738,qlike,1,473800,outside Holm (exploratory)
+LSTM + calendar + sep_rev vs LSTM + calendar (from 2008-02-20),2016-2026,0.0016759565857587585,1.9228951884104857,0.054493214166669655,8,2723,qlike,1,272300,outside Holm (exploratory)
+LSTM + calendar vs LSTM,2008-2026,-0.00018089545534971983,-0.14680311067683607,0.8832874293236271,9,4734,qlike,5,473400,outside Holm (exploratory)
+LSTM + calendar + sep_rev vs LSTM + calendar (from 2008-02-20),2016-2026,0.0035043685941738676,2.4196979811120074,0.015533402410802087,8,2719,qlike,5,271900,outside Holm (exploratory)
+LSTM + calendar vs LSTM,2008-2026,-1.3566840886823364e-08,-2.277418489621037,0.022761247011384447,9,4738,mse,1,473800,outside Holm (exploratory)
+LSTM + calendar + sep_rev vs LSTM + calendar (from 2008-02-20),2016-2026,2.0236937398656723e-09,1.1336932298910134,0.25692325046545017,8,2723,mse,1,272300,outside Holm (exploratory)
+LSTM + calendar vs LSTM,2008-2026,6.918344450779281e-09,1.9684857019145023,0.04901217965166609,9,4734,mse,5,473400,outside Holm (exploratory)
+LSTM + calendar + sep_rev vs LSTM + calendar (from 2008-02-20),2016-2026,8.18341176156391e-09,1.068720164861591,0.2851957824096626,8,2719,mse,5,271900,outside Holm (exploratory)

@@ -12,8 +12,9 @@ import pandas as pd
 from .config import VAL_DATES
 
 
-def window_split(panel: pd.DataFrame, h: int, test_year: int) -> dict:
-    """Boolean masks (train, val, test) over panel rows for horizon h; panel sorted by (ticker, date)."""
+def window_split(panel: pd.DataFrame, h: int, test_year: int, require_test: bool = True) -> dict:
+    """Boolean masks (train, val, test) over panel rows for horizon h; panel sorted by (ticker, date).
+    require_test=False allows a panel that stops before the test year (tuning: validation only)."""
     y = panel[f"y{h}"]
     usable = panel["rv22"].notna() & y.notna()            # same origins as HAR
     target_end = panel.groupby("ticker")["date"].shift(-h)
@@ -31,24 +32,39 @@ def window_split(panel: pd.DataFrame, h: int, test_year: int) -> dict:
     assert len(val_dates) == VAL_DATES and len(dates) > VAL_DATES
     assert panel.loc[train | val, "date"].max() <= cutoff
     assert target_end[train].max() < panel.loc[val, "date"].min()
-    assert target_end[val].max() <= cutoff < panel.loc[test, "date"].min()
+    assert target_end[val].max() <= cutoff
+    assert (cutoff < panel.loc[test, "date"].min()) if test.any() else not require_test, "no test rows"
     assert not (train & val).any() and not ((train | val) & test).any()
     return {"train": train, "val": val, "test": test, "val_start": val_dates[0], "cutoff": cutoff}
 
 
-def norm_stats(panel: pd.DataFrame, train: pd.Series, col: str = "gk") -> pd.DataFrame:
-    """Per-ticker mean and std of ln v over the dates seen by the training origins only.
+def norm_stats(panel: pd.DataFrame, train: pd.Series, col: str = "gk", window: int = 22) -> pd.DataFrame:
+    """Per-ticker mean and std of ln v over the union of the windows of the training origins only.
 
-    A training origin t sees ln v from t-21 to t, so the dates used are those up to the
-    last training origin of the ticker; no validation or test date enters.
+    A training origin t sees ln v from t-21 to t, so the rows used run from 21 rows before the first
+    training origin to the last training origin of the ticker; no validation or test date enters, and
+    no date before the first window either (review of 2026-12-02, point 3).
     """
-    last = panel.loc[train].groupby("ticker")["date"].max().rename("last_train")
-    p = panel[["ticker", "date"]].join(last, on="ticker")
+    seen, last = window_rows(panel, train, window)
     logv = np.log(panel[col])
-    seen = p["date"] <= p["last_train"]
     stats = logv[seen].groupby(panel.loc[seen, "ticker"]).agg(["mean", "std"])
-    stats["last_train"] = last
+    stats["last_train"] = panel["date"].to_numpy()[last.reindex(stats.index).to_numpy()]
     return stats
+
+
+def window_rows(panel: pd.DataFrame, train: pd.Series, window: int = 22) -> tuple:
+    """Rows seen by the training windows: per ticker, from 21 rows before the first training origin to the
+    last training origin. Returns (boolean array over panel rows, last training row position per ticker)."""
+    pos = pd.Series(np.arange(len(panel)), index=panel.index)
+    tr = pos[train.to_numpy()]
+    first = tr.groupby(panel.loc[train, "ticker"]).min()
+    last = tr.groupby(panel.loc[train, "ticker"]).max()
+    tick = panel["ticker"].to_numpy()
+    assert (tick[(first - (window - 1)).to_numpy()] == first.index.to_numpy()).all(), "first window crosses tickers"
+    lo = pd.Series(tick).map(first - (window - 1)).to_numpy()
+    hi = pd.Series(tick).map(last).to_numpy()
+    p = pos.to_numpy()
+    return (p >= lo) & (p <= hi), last
 
 
 def revision_split(panel: pd.DataFrame, h: int, test_year: int, start: str = "2008-02-20") -> dict:
