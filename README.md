@@ -61,7 +61,7 @@ Running the same command again resumes: a saved task is reused only if its proto
 a lock per task makes a second launcher wait for the first one's output and check it.
 A reduced end-to-end check (`--smoke-tickers`, `--years-limit`, `--max-epochs`) must be given its own `--out` and `--tables` folders.
 
-3. Evaluation and analyses: `06_evaluation`, then `05_lstm_walkforward` (demonstrations; it reads the task inventory written by 06), then `08_announcements_crises_errors`.
+3. Evaluation and analyses: `06_evaluation`, then `05_lstm_walkforward` (demonstrations; it reads the task inventory written by 06), then `08_announcements_crises_errors`, then `10_signed_revisions` (signed SEP revisions per series, exploratory; HAR only, after `04_har`).
 4. Robustness LSTM (684 tasks: R1 Parkinson, R2 rolling window, R3 drawn stocks, R4 windows of 10 and 44 days, R5 whole purged sample), after step 2 (R5 reuses the best epochs of the main grid):
 
 ```bash
@@ -87,6 +87,7 @@ then `09_robustness` (Table 5).
 | `08_announcements_crises_errors` | to be measured | to be measured |
 | Robustness LSTM (`src.robust_lstm`) | 6 h 27 min (run of 5.12.2026) | not run |
 | `09_robustness` | to be measured | to be measured |
+| `10_signed_revisions` | 1 min 10 s (6.12.2026) | to be measured |
 
 `tables/lstm_compute_time.csv` records the measured time of each LSTM run. `tables/lstm_time_projection.csv` is the projection of 1.12.2026 (analysis plan, item 11), made before the first run; its script is not kept.
 
