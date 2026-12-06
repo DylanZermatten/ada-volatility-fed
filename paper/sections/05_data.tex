@@ -1,0 +1,139 @@
+% Section 5: The data set: its source, and how it was cleaned.
+% Generated with Claude Code (Anthropic) at Dylan Zermatten's request
+% ("write section 5 of the paper"); checked by Dylan.
+% Counts: outputs of code/01_get_data.ipynb and code/02_clean_merge.ipynb,
+% tables/table1_filters.csv, data/raw/data_quality.csv, LICENSE_DATA.md.
+\section{The data set: its source, and how it was cleaned}\label{sec:data}
+
+\subsection{Sources}
+The data come from four public sources; their terms of use are listed in
+\texttt{LICENSE\_DATA.md} of the repository, and all raw files are versioned in
+\texttt{data/raw/} with a SHA-256 checksum that the code checks before each
+use.
+\begin{itemize}
+  \item \emph{Stock prices}: daily open, high, low, close and volume from Yahoo
+    Finance, downloaded on 9 November 2026 with the Python package
+    \texttt{yfinance} (Apache-2.0 licence) for the 503 members of the
+    S\&P~500, from 2 January 2002 to 2 November 2026: 2,780,092 rows.
+  \item \emph{Index members}: the list of S\&P~500 constituents with their
+    GICS sector, from Wikipedia (CC BY-SA 4.0).
+  \item \emph{SEP projections}: the midpoint of the central tendency for
+    unemployment, real GDP growth, PCE inflation and core PCE inflation, with
+    all their vintages, from ALFRED (Federal Reserve Bank of St.\ Louis). The
+    four series cover the two sides of the Fed's mandate, employment and
+    prices, and the growth outlook; PCE inflation is the measure in which the
+    FOMC states its 2\,\% goal, and core PCE removes its most volatile
+    components, food and energy.
+    % Source: FOMC Statement on Longer-Run Goals and Monetary Policy Strategy,
+    % https://www.federalreserve.gov/monetarypolicy/files/fomc_longerrungoals.pdf
+    Each series has 75 publication dates, from 20 November 2007 to
+    16 September 2026. The release of 16 December 2015 is missing in ALFRED; I
+    typed its values from the Fed's projection tables, which gives 76
+    publications. The projection of the federal funds rate starts only in
+    December 2015 (41 publications); I describe it but do not use it.
+  \item \emph{FOMC calendar}: built by hand on 1 December 2026 from the
+    Federal Reserve Board's calendar and historical pages, one row per meeting
+    with its source URL, a flag for scheduled meetings and a flag for meetings
+    with an SEP. The sample contains 199 scheduled meetings, eight a year.
+\end{itemize}
+% Sources: code/01_get_data.ipynb outputs (row counts, 75 dates per series,
+% 41 ffr dates, 199 scheduled meetings), LICENSE_DATA.md.
+
+The prices are not downloaded again when the code runs: Yahoo Finance revises
+past data and the Wikipedia list changes, so a new download would give a
+different sample. A comparison of two downloads of the same prices (project notes of
+3 November 2026) found the open, high, low, close and volume identical, but
+not the adjusted close, which Yahoo seems to recompute after the fact. The Garman--Klass variance \eqref{eq:gk} uses only ratios of prices
+of the same day, so it needs no adjustment, and I do not use the adjusted
+close at all.
+
+\subsection{Universe}
+The universe is the 100 stocks with the highest median dollar volume in 2002,
+among the members of the S\&P~500 in November 2026 that have a full price
+history since 2 January 2002 (367 stocks). I rank by the volume of the first
+year, not of the whole sample, so that the choice does not use information from
+the test period. The panel has 100 stocks $\times$ 6,249 trading days
+$=$ 624,900 rows, with no duplicate and no missing price.
+
+\emph{Survivorship bias.} Eligibility requires that a stock is still in the
+index in 2026 and was already listed in 2002. Firms that failed, were taken
+over or left the index are excluded. The sample is
+therefore probably calmer than the market was in real time, above all in the
+2008 crisis, and the results are a historical comparison conditional on this
+universe, not the performance a forecaster could have obtained in real time.
+Both models face exactly the same stocks, so the bias does not favour one of
+them by construction. It may still change the gap between them, because the
+excluded firms probably include some of the most volatile stocks, and the models differ most on volatile days
+(Section~\ref{sec:results}); its sign cannot be measured with this sample.
+
+\subsection{Cleaning}
+Table~\ref{tab:filters} counts every row at each step. No row is deleted for
+data quality. Six stock-days have $H = L = O = C$, so their variance is zero;
+four of them also have zero volume. They are probably days without trading
+recorded by Yahoo. I keep them with the floor of $10^{-8}$ and flag them
+(decision of 1 December 2026, \texttt{docs/analysis\_plan.md}, B4), and the
+tests are repeated without them as a robustness check (B6). The
+other rows lost are those where a feature or a target cannot exist: the first
+21 days of each stock have no 22-day average, and the last one or five days
+have no target.
+
+\begin{table}[tbhp]
+  \caption{Sample filters, from the raw prices to the estimation sample. Read
+  down the column: no row is removed for data quality; only the first and
+  last days of each stock are lost, because their features or targets do not
+  exist.}
+  \label{tab:filters}
+  \centering
+  % Source: tables/table1_filters.csv, produced by code/02_clean_merge.ipynb;
+  % rows written by code/src/paper_tables.py (code/07_figures_tables.ipynb).
+  \begin{tabular}{lr}
+    \toprule
+    Step & Rows \\
+    \midrule
+    \tabinput{tables/table1.tex}
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Merging the Fed data}
+The Fed variables are dates, so they are merged on the trading calendar and
+are the same for all 100 stocks. Over the 6,249 trading days,
+$\mathit{fomc}^{(1)}_t = 1$ on 198 days and $\mathit{sep}^{(1)}_t = 1$ on 76
+days. For the revisions, I rebuilt for each series a grid of publications by
+target year and carried values forward; an empty value in ALFRED is never
+carried forward. Before 27 April 2011, the SEP was published with the minutes,
+three weeks after the meeting; for these 14 publications the date is the
+release of the minutes, which is the date in ALFRED. The largest revision
+index $R_k$ is that of 10 June 2020, the first SEP after the start of the
+pandemic, compared with December 2019 because the March 2020 SEP was never
+published.
+% Sources: code/02_clean_merge.ipynb outputs (fomc_next_1: 198, sep_next_1:
+% 76; largest R_k 2020-06-10); code/01_get_data.ipynb (14 dates before
+% 2011-04-27); docs/analysis_plan.md B1.
+
+Fig.~\ref{fig:vol} shows the target. The mean annualized volatility of the
+100 stocks is 22.7\,\% over 2002--2026, with a median of 19.8\,\%. Its peaks
+are on 10 October 2008 (166.8\,\%), 18 March 2020 (135.5\,\%) and 6 May 2010
+(125.6\,\%). The test period starts just before the largest shock of the
+sample.
+% Source: code/07_figures_tables.ipynb output under Fig. 2 (describe and three
+% largest values of tables/fig2_mean_volatility.csv).
+
+\begin{figure}[tbhp]
+  \centering
+  % Source: figures/fig2_mean_volatility.png, data tables/fig2_mean_volatility.csv,
+  % produced by code/07_figures_tables.ipynb.
+  \includegraphics[width=\linewidth]{../figures/fig2_mean_volatility.png}
+  \caption{Annualized Garman--Klass volatility, $\sqrt{252\,v_{i,t}}$ in
+  percent, averaged over the 100 stocks each day (grey line) and its 22-day
+  trailing mean (blue). Grey bands mark the three crisis windows of the
+  analysis plan. Note that volatility is calm most of the time and jumps in
+  short bursts, and that the first test year, 2008, contains the largest one.}
+  \label{fig:vol}
+\end{figure}
+
+\emph{Limitation.} The Garman--Klass variance measures the movement from the
+open to the close. It ignores the gap between the previous close and the
+open, so news released overnight, such as most earnings, is missed. I did not
+add a variant with the overnight return; the Parkinson robustness check (R1)
+changes the intraday estimator but does not answer this point.

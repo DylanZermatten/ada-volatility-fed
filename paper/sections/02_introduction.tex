@@ -1,0 +1,70 @@
+% Section 2: Introduction.
+% Generated with Claude Code (Anthropic) at Dylan Zermatten's request
+% ("write the Introduction of the paper"); checked by Dylan.
+\section{Introduction}\label{sec:intro}
+
+Volatility is the input of most decisions in finance: option prices, risk
+limits, margins and portfolio weights all depend on a forecast of how much a
+price will move. A good forecast of tomorrow's volatility has therefore real
+value, and the bar to beat is high. Andersen and Bollerslev showed that simple
+models forecast well once volatility is measured precisely
+\cite{andersen1998}, and the heterogeneous autoregressive (HAR) model of Corsi,
+a linear regression on daily, weekly and monthly averages of past volatility,
+has become the standard benchmark \cite{corsi2009}. Machine learning models,
+and recurrent neural networks in particular, can capture non-linear and
+long-memory patterns that a linear model misses
+\cite{hochreiter1997,bucci2020,christensen2023}. Whether this extra
+flexibility pays off on daily data for a broad cross-section of stocks is an
+empirical question.
+
+A second question concerns the Federal Reserve. Scheduled meetings of the
+Federal Open Market Committee (FOMC) are known in advance, and stock markets
+behave differently around them \cite{bomfim2003,lucca2015,savor2013}. A model
+that only looks at past volatility cannot anticipate such a date. Four times a
+year, the Fed also publishes its Summary of Economic Projections (SEP); a large
+revision of these projections is new information about the economy and about
+future policy.
+
+This paper asks: \emph{does a small pooled LSTM forecast the daily volatility
+of 100 large S\&P~500 stocks better than HAR, one and five trading days ahead,
+and do the FOMC calendar and the size of the SEP revisions add forecasting
+power?} I split this question into five sub-questions, in the order of
+priority fixed before any result was seen:
+\begin{description}
+  \item[Q1] Does the LSTM beat the best HAR model at $h=1$ and $h=5$ days?
+  \item[Q2] Does the calendar of scheduled FOMC meetings improve HAR?
+  \item[Q3] Does the size of the SEP revisions improve HAR (exploratory)?
+  \item[Q4] Does any gain concentrate around FOMC announcements?
+  \item[Q5] Does any gain hold in the crises of 2008, 2020 and 2022
+    (exploratory)?
+\end{description}
+Q1 and Q2 are the main tests; Q3 to Q5 and the LSTM with Fed variables are
+exploratory and are not counted in the correction for multiple testing.
+
+I build the daily Garman--Klass variance \cite{garman1980} of 100 stocks from
+2 January 2002 to 2 November 2026, merge it with an FOMC calendar built from
+the Fed's website and with 76 SEP publications, and compare the models
+out of sample from 2008 to 2026 in a walk-forward design re-trained every
+January. Forecasts are compared with the QLIKE loss \cite{patton2011} and the
+Diebold--Mariano test \cite{diebold1995}. All choices were written in a
+pre-registered analysis plan before the final runs.
+
+The answer to Q1 is negative. The pooled LSTM does not beat HAR: its mean
+QLIKE is higher than that of the best HAR model at both horizons
+(0.319 against 0.315 at $h=1$, 0.199 against 0.191 at $h=5$), and neither
+difference is significant at 5\,\% after the Holm correction
+(adjusted $p = 0.387$ and $0.082$). The answer to Q2 is also negative: the FOMC
+calendar lowers the QLIKE of HAR slightly, but the difference is not
+significant (adjusted $p = 0.408$ at both horizons). I report these null
+results as the answer to the question.
+% Sources: tables/lstm_losses.csv (rows "HAR* base" and "base", h = 1 and 5,
+% column qlike); tables/dm_main_t1_t4.csv (rows T1-T4, loss = qlike,
+% column p_holm).
+
+The rest of the paper is organised as follows.
+Section~\ref{sec:question} states the research question and reviews the
+literature. Section~\ref{sec:method} describes the method,
+Section~\ref{sec:data} the data and their cleaning, and
+Section~\ref{sec:implementation} the implementation. Section~\ref{sec:results}
+reports the results and Section~\ref{sec:conclusion} concludes. The appendix
+declares the tools used.

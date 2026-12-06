@@ -1,5 +1,5 @@
-# created: 2026-12-06T13:22:17
-# commit: bce3a6ee683136c9833b4f976ad6f39db0c89324 + uncommitted changes
+# created: 2026-12-06T17:49:29
+# commit: ae6b7262e21417d6d4a7ed0e457897bff3834d8c + uncommitted changes
 # note: Fig. 2: annualised GK volatility in percent, mean over 100 stocks
 date,mean_vol_pct,mean_vol_pct_22d
 2002-01-02,30.872206888735004,

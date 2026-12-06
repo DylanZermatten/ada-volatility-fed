@@ -1,5 +1,5 @@
-# created: 2026-12-06T13:23:17
-# commit: bce3a6ee683136c9833b4f976ad6f39db0c89324 + uncommitted changes
+# created: 2026-12-06T17:50:34
+# commit: ae6b7262e21417d6d4a7ed0e457897bff3834d8c + uncommitted changes
 # note: Fig. 4: k = first target day t+1 minus meeting day, trading days; daily mean then mean over meetings
 h,model,k,mean_qlike,meetings
 1,HAR* base,-5,0.309662137607255,149

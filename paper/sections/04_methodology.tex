@@ -1,0 +1,185 @@
+% Section 4: The methodology applied.
+% Generated with Claude Code (Anthropic) at Dylan Zermatten's request
+% ("write section 4 of the paper"); checked by Dylan.
+% Definitions follow code/src/ (volatility.py, losses.py, har.py, models.py,
+% fed_features.py, splits.py, evaluation.py) and docs/analysis_plan.md.
+\section{The methodology applied}\label{sec:method}
+
+\subsection{Target and losses}
+For stock $i$ on day $t$, with open $O$, high $H$, low $L$ and close $C$, the
+Garman--Klass variance \cite{garman1980} is
+\begin{equation}\label{eq:gk}
+  v_{i,t} = \tfrac12\bigl(\ln(H_{i,t}/L_{i,t})\bigr)^2
+          - (2\ln 2 - 1)\bigl(\ln(C_{i,t}/O_{i,t})\bigr)^2 .
+\end{equation}
+It uses four prices a day and is more precise than a squared return, which is
+why I chose it when only daily data are free. A value below $10^{-8}$ is set to
+$10^{-8}$ before any mean, so that its logarithm exists. The targets are
+$y^{(1)}_{i,t} = \ln v_{i,t+1}$ and
+$y^{(5)}_{i,t} = \ln\bigl(\tfrac15\sum_{j=1}^{5} v_{i,t+j}\bigr)$: the five-day
+forecast is direct, not iterated. Every forecast is made at the close of
+day~$t$ with data up to $t$ included.
+
+All models are fitted in log-variance, so that a forecast cannot be negative. A log forecast $\hat y$ is turned
+into a variance forecast $f = c\,\exp(\hat y)$, where $c$ is the mean of
+$\exp(y-\hat y)$ on the training sample. The constant $c$ corrects the bias of
+the exponential, and it is computed in the same way for HAR and for the LSTM so
+that neither model is favoured. With $\sigma^2$ the realized Garman--Klass
+variance of the target period, the two losses are
+\begin{equation}\label{eq:loss}
+  \mathrm{QLIKE}(\sigma^2,f) = \frac{\sigma^2}{f} - \ln\frac{\sigma^2}{f} - 1,
+  \qquad
+  \mathrm{MSE}(\sigma^2,f) = (\sigma^2 - f)^2 .
+\end{equation}
+QLIKE is the main loss: it is robust to the noise of the proxy
+\cite{patton2011}. The MSE is reported next to it in every table
+(\texttt{docs/analysis\_plan.md}, item~1).
+
+\subsection{HAR models}
+The HAR regression \cite{corsi2009} in logs is
+\begin{equation}\label{eq:har}
+  y^{(h)}_{i,t} = \beta_0 + \beta_d\, rv1_{i,t} + \beta_w\, rv5_{i,t}
+                + \beta_m\, rv22_{i,t} + \varepsilon_{i,t},
+\end{equation}
+where $rv k_{i,t}$ is the log of the mean of $v$ over the last $k$ days up to
+$t$. I estimate it by least squares in two versions: one regression per stock
+(100 sets of coefficients), and a pooled regression with one intercept per
+stock and common slopes. HAR$^{*}$, the benchmark of all main tests, is the
+version with the lower QLIKE on the 2007 validation year; it is chosen once,
+before the test period. For Q2, HAR$^{*}$ + calendar adds the indicators
+$\mathit{fomc}^{(h)}_t$ and $\mathit{sep}^{(h)}_t$ of
+Section~\ref{sec:fedvars} to \eqref{eq:har}, with the same structure; if
+HAR$^{*}$ is the per-stock version, their coefficients are specific to each
+stock.
+
+For Q3, the revision index $x_t$ enters the pooled HAR + calendar with one
+coefficient common to all stocks, as announced to the supervisor on
+13 November 2026: with only 33 publications in the first training sample (count printed and
+checked in \texttt{code/04\_har.ipynb}), 100
+separate coefficients could not be estimated. The comparison is HAR + calendar
++ $x_t$ against HAR + calendar, both estimated on origins from 20 February
+2008, the first date with a revision, and tested on 2016--2026. There is no
+model selection in this comparison, so it has no validation sample. Because the SEP
+history starts in November 2007, the revisions cannot be tested on 2008:
+the years 2008--2015 serve as the first training sample of the revision
+coefficient, and the test starts in 2016. As a
+complementary analysis, the same test is run with the per-stock HAR$^{*}$ and a
+common revision coefficient (\texttt{docs/plan-change-2026-12-01.md}).
+Standard errors of the pooled coefficients are those of Driscoll and Kraay
+\cite{driscoll1998}, because the stocks are correlated on the same day and the
+five-day targets overlap.
+
+\subsection{Fed variables}\label{sec:fedvars}
+The two calendar indicators are known in advance:
+$\mathit{fomc}^{(h)}_t = 1$ if a scheduled FOMC meeting ends in the next $h$
+trading days, and $\mathit{sep}^{(h)}_t = 1$ if a meeting with an SEP does. Only
+scheduled meetings count: unscheduled meetings, such as the emergency
+meetings of 2008 and March 2020, were not known at the close of $t$, and
+including them would leak future information. Before 27 April 2011, the SEP
+was released with the minutes, so $\mathit{sep}^{(h)}_t$ follows the release
+date of the minutes; afterwards it follows the meeting day. Each indicator
+uses only what was public at the close of $t$: the meeting of 17--18 March
+2020 counts until its cancellation was announced on 15 March
+(\texttt{docs/plan-change-2026-12-02-review.md}, Q20a).
+
+The revision index measures how much the Fed changed its view. For each SEP
+publication $k$ and each of the four series $s$ (unemployment, real GDP
+growth, PCE inflation, core PCE inflation; midpoint of the central tendency),
+the revision is the projection published at $k$ minus the projection published
+at $k-1$ for the same target year; a target year that appears for the first
+time has no revision. Then
+\begin{equation}\label{eq:rk}
+  R_k = \frac{1}{4}\sum_{s} \frac{1}{|\mathcal{Y}_k|}
+        \sum_{y\in\mathcal{Y}_k} \frac{|\Delta p_{s,k,y}|}{\hat\sigma_s},
+\end{equation}
+where $\mathcal{Y}_k$ is the set of target years common to $k$ and $k-1$ and
+$\hat\sigma_s$ the standard deviation of the revisions of series $s$ published
+before 1 January of the test year. I use absolute values because a large
+change in either direction is news, and volatility should react to its size
+more than to its sign; the signed revisions are tested separately, per series,
+as an exploratory analysis
+(\texttt{docs/plan-change-2026-12-06-signed-revisions.md}). The signal is
+$x_t = R_k$ on the five closes starting with the close of the publication day
+(the SEP is released at 2~p.m., before the close), and $x_t = 0$ otherwise.
+
+\subsection{LSTM}
+The LSTM \cite{hochreiter1997,goodfellow2016} reads, for each origin, the 22
+daily values $\ln v_{i,t-21},\dots,\ln v_{i,t}$: the same information as
+the three HAR regressors, but without imposing their averages. Each series and
+the target are standardized per stock with the mean and standard deviation of
+the training sample only. The network has one LSTM layer, a linear output and
+optional dropout after the LSTM layer. A single network is trained on all 100
+stocks (pooled) with the mean squared error on the standardized log target,
+the Adam optimizer \cite{kingma2015} and batches of 1,024 windows. Training
+stops early on the same error measured on the validation sample, with at most
+10 epochs and a patience of 2, and the best epoch is kept. Each model is
+trained with three seeds (42, 43, 44), and the three variance forecasts are
+averaged.
+
+Tuning is limited to six configurations, changed one variable at a time in a
+fixed order: 32 or 16 units, then a learning rate of 0.001 or 0.0003, then a
+dropout of 0 or 0.1. Each configuration is trained on the first window only
+and judged by its QLIKE on the 2007 validation year, averaged over the three
+seeds; no data from 2008 or later is used. A small grid keeps the cost within
+one machine and leaves little room to fit the validation year by chance
+(\texttt{docs/analysis\_plan.md}, item~6). For the exploratory LSTM with Fed
+variables, the indicators and $x_t$ enter as extra input channels at each of
+the 22 steps, with the configuration tuned for the base LSTM.
+
+\subsection{Walk-forward design}
+Fig.~\ref{fig:walkforward} shows the design. Every 1 January from 2008 to
+2026, all models are re-estimated on an expanding window and forecast the
+following year. An origin enters the estimation sample only if its target
+period ends by 31 December of the previous year, so no target overlaps the
+test year. The last 252 common dates of this sample are the validation set
+used for early stopping; HAR is estimated on exactly the same period as the
+LSTM weights. The first window uses origins from 1 February 2002 to
+26 December 2006 for the weights and validates on 2007.
+% Source: tables/fig1_walkforward_windows.csv (h = 1, test_year 2008).
+
+\begin{figure}[tbhp]
+  \centering
+  % Source: figures/fig1_walkforward.png, data tables/fig1_walkforward_windows.csv,
+  % produced by code/07_figures_tables.ipynb (README, "Figures and tables").
+  \includegraphics[width=\linewidth]{../figures/fig1_walkforward.png}
+  \caption{Walk-forward design for $h=1$. Each row is one of the 19 yearly
+  windows (test years 2008--2026); the horizontal axis is the forecast origin.
+  Read each row from left to right: the models learn on the blue part, the
+  LSTM stops early on the orange part (last 252 dates), and all models are
+  evaluated on the green year, which is never used for estimation.}
+  \label{fig:walkforward}
+\end{figure}
+
+\subsection{Tests}
+For a pair of models A and B, let $d_t$ be the difference of their losses on
+day $t$, each averaged over the 100 stocks. Averaging across stocks first
+gives one value per day, so the strong correlation between stocks on the same
+day does not inflate the evidence. The Diebold--Mariano statistic
+\cite{diebold1995} is $\bar d / \sqrt{\widehat{\mathrm{LRV}}/T}$, with a
+Newey--West long-run variance \cite{newey1987} and
+$\max(h-1, \lfloor 4(T/100)^{2/9}\rfloor)$ lags, where $T$ is the number of
+days; the test is two-sided at 5\,\%. A negative $\bar d$ means that A has the
+lower loss. The Holm correction is applied to the four QLIKE $p$-values of
+T1--T4, and separately to the four MSE $p$-values.
+
+The exploratory analyses use the same statistic on subsets of days. A loss is
+dated by its target period: it lies around an announcement if the target day
+($h=1$) or the target week ($h=5$) overlaps the window $[m-1, m+1]$ around a
+scheduled meeting day $m$, and it lies in a crisis if it overlaps one of the
+windows fixed in advance: 15 September 2008 to 30 June 2009, 20 February to 30
+June 2020, and 3 January to 30 December 2022. A cell with fewer than 30 dates
+is reported with a warning.
+
+The proposal planned a Gaussian process \cite{rasmussen2006} on announcement
+days to give uncertainty intervals, if the residuals justified it. The
+criterion was fixed before the runs: a Brown--Forsythe test \cite{brown1974}
+at 5\,\% compares the dispersion of the daily mean HAR$^{*}$ residuals on days
+$[m-1,m+1]$ with that on other days, over 2002--2007. The Gaussian process is
+fitted only if the test rejects equal dispersion.
+
+Finally, five robustness checks repeat T1--T4 outside Holm: the Parkinson
+estimator \cite{parkinson1980} instead of Garman--Klass (R1); a rolling
+five-year window instead of an expanding one (R2); 100 stocks drawn at random
+from the 367 with a full history (R3); LSTM windows of 10 and 44 days instead of
+22 (R4); and re-training on the whole purged sample, validation included (R5)
+(\texttt{docs/plan-change-2026-12-05-robustness.md}).

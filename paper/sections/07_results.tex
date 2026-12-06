@@ -1,0 +1,267 @@
+% Section 7: Results.
+% Generated with Claude Code (Anthropic) at Dylan Zermatten's request
+% ("write the Results section; do as you see fit"); checked by Dylan.
+% Every number comes from a CSV of tables/ (file named in a comment next to
+% it) or from a table body written by code/src/paper_tables.py.
+\section{Results}\label{sec:results}
+
+I first describe the benchmark and the losses, then report the main tests,
+then the exploratory analyses, the errors and the robustness checks. All
+losses are on the variance scale and cover the test period 2008--2026: 4,738
+forecast dates at $h=1$ and 4,734 at $h=5$, each with 100 stocks.
+% Source: tables/dm_main_t1_t4.csv, column T.
+
+\subsection{The benchmark}
+On the 2007 validation year, the per-stock HAR had a slightly lower QLIKE
+than the pooled HAR (0.3201 against 0.3206 at $h=1$, 0.1671 against 0.1677 at
+$h=5$), so HAR$^{*}$ is the per-stock HAR at both horizons. The choice did not
+carry over to the test period: there, the pooled HAR has the lower QLIKE, and
+the difference is significant in the exploratory comparison of
+Table~\ref{tab:main} (panel~B, $p=0.008$ and $0.023$). I keep the rule fixed
+before the test, so the main tests use the per-stock HAR, which is the
+slightly weaker of the two HAR models out of sample.
+% Sources: tables/har_validation_2007.csv (qlike_2007); table3.tex panel B
+% (from tables/dm_har.csv, "per-stock vs pooled HAR").
+
+\begin{table}[tbhp]
+  \caption{Losses and Diebold--Mariano tests. QLIKE of A and of B is the mean
+  over stocks and dates; ``DM'' is the statistic of the daily loss difference
+  A $-$ B, so a negative value means that A is better. Panel A holds the four
+  main tests, with Holm-adjusted $p$-values within each loss; panel B the
+  exploratory comparisons. What to look for: no adjusted QLIKE $p$-value in
+  panel A is below 0.05.}
+  \label{tab:main}
+  \centering\footnotesize\setlength{\tabcolsep}{3pt}
+  % Source: tables/dm_main_t1_t4.csv, tables/lstm_losses.csv (code/06_evaluation.ipynb);
+  % tables/dm_har_revisions.csv, tables/har_revisions_losses.csv, tables/dm_har.csv,
+  % tables/har_losses.csv (code/04_har.ipynb); tables/dm_lstm_fed.csv (06).
+  % Rows written by code/src/paper_tables.py (code/07_figures_tables.ipynb).
+  \begin{tabular}{lrrrrrrrrr}
+    \toprule
+    & & \multicolumn{2}{c}{QLIKE} & \multicolumn{3}{c}{DM test, QLIKE}
+      & \multicolumn{3}{c}{DM test, MSE} \\
+    \cmidrule(lr){3-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+    Comparison (A vs B) & $h$ & A & B & stat & $p$ & $p_{\mathrm{Holm}}$
+      & stat & $p$ & $p_{\mathrm{Holm}}$ \\
+    \midrule
+    \tabinput{tables/table3.tex}
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Q1: the LSTM against HAR}
+Table~\ref{tab:main} gives the answer to Q1. At both horizons the LSTM has a
+higher mean QLIKE than HAR$^{*}$: 0.3188 against 0.3152 at $h=1$ and 0.1990
+against 0.1910 at $h=5$. The difference is not significant at $h=1$
+($p=0.129$). At $h=5$ the raw $p$-value is 0.021, but the Holm adjustment
+raises it to 0.082, so the null of equal accuracy is not rejected. The
+LSTM does not beat HAR, and the data do not show that it is worse either. With
+the MSE, the secondary loss, the LSTM is also worse at both horizons, and the
+difference at $h=5$ survives the Holm correction ($p_{\mathrm{Holm}}=0.028$).
+
+Fig.~\ref{fig:cumqlike} shows where the gap comes from. The cumulative
+difference rises steeply from September 2008 to mid-2009 and ends at $+16.8$
+($h=1$) and $+37.6$ ($h=5$). After the crisis, the curve slowly falls: the
+LSTM has a lower QLIKE than HAR$^{*}$ in each year from 2016 to 2025 at $h=1$
+(Section~\ref{sec:errors}). This pattern is descriptive. No test of a
+sub-period after 2008 was planned, and I do not draw a conclusion from it.
+% Sources: tables/fig3_daily_qlike_difference.csv (last cum_d, printed in
+% code/07_figures_tables.ipynb: 16.77 and 37.57); tables/error_analysis.csv
+% (by = year).
+
+\begin{figure}[tbhp]
+  \centering
+  % Source: figures/fig3_cumulative_qlike.png, data tables/fig3_daily_qlike_difference.csv,
+  % produced by code/07_figures_tables.ipynb.
+  \includegraphics[width=\linewidth]{../figures/fig3_cumulative_qlike.png}
+  \caption{Cumulative sum of the daily QLIKE difference with HAR$^{*}$ over the
+  test period, top $h=1$, bottom $h=5$ (no unit). A rising curve means that
+  HAR$^{*}$ was better on those days. Look at the green curve: almost all of
+  the LSTM's deficit is built in the 2008--2009 crisis (first grey band), and
+  it shrinks slowly afterwards. The orange curve (calendar) stays close to
+  zero.}
+  \label{fig:cumqlike}
+\end{figure}
+
+\subsection{Q2: the FOMC calendar}
+Adding the two calendar indicators to HAR$^{*}$ lowers its QLIKE by 0.0003 at
+$h=1$ and by 0.0005 at $h=5$. Neither difference is significant (raw
+$p=0.276$ and $0.204$, adjusted $p=0.408$), and the MSE does not change
+significantly either. The answer to Q2 is negative: on average over all days,
+the calendar adds no significant forecasting power to HAR.
+
+Fig.~\ref{fig:announce} explains why the average gain is so small. The
+indicators are active on few days: on the day of the meeting ($k=0$), the
+QLIKE of HAR$^{*}$ + calendar is clearly below that of HAR$^{*}$, but on most
+other days the two curves are the same. Table~\ref{tab:sub} confirms it: on
+the announcement windows, the calendar lowers the QLIKE of HAR$^{*}$ by 0.0064
+at $h=1$ ($p=0.006$) and by 0.0037 at $h=5$ ($p=0.001$), while on the other
+days it raises it slightly. These tests are exploratory and outside Holm.
+% Sources: tables/fig4_announcement_qlike.csv; table4.tex (from
+% tables/subperiods_announcements_crises.csv, cell "announcement [-1,+1]",
+% tests T3 and T4).
+
+\begin{figure}[tbhp]
+  \centering
+  % Source: figures/fig4_announcement_qlike.png, data tables/fig4_announcement_qlike.csv,
+  % produced by code/07_figures_tables.ipynb.
+  \includegraphics[width=\linewidth]{../figures/fig4_announcement_qlike.png}
+  \caption{Mean QLIKE by position of the first target day relative to a
+  scheduled FOMC decision day ($k=0$: the forecast is made the evening before
+  the decision), averaged over the 149 meetings of 2008--2026 whose whole
+  window $k=-5,\dots,5$ lies in the test period. Look at $k=0$: the calendar
+  (orange) lowers the loss of HAR$^{*}$ (blue) on the decision day, while the
+  LSTM (green) is above HAR$^{*}$ on every day of the window at $h=5$.}
+  \label{fig:announce}
+\end{figure}
+
+\subsection{Q3: the SEP revisions}
+The revision index adds nothing out of sample. Over 2016--2026, with 42
+publications in the test period, the pooled HAR + calendar + $x_t$ has a
+slightly higher QLIKE than the same model without $x_t$ at both horizons
+($p=0.669$ and $0.239$, Table~\ref{tab:main}, panel~B). The per-stock
+version with a common coefficient and the check that removes June 2020 give
+the same picture. In sample, the coefficient of $x_t$ at $h=1$ is positive in
+every yearly estimation, between 0.069 and 0.104, with Driscoll--Kraay
+standard errors between 0.032 and 0.041; at $h=5$ it is between 0.004 and
+0.040, with standard errors close to 0.04. A large revision is thus followed by
+somewhat higher volatility the next day, but the effect is too small and too
+rare to improve a forecast. The signed revisions, tested one series at a time,
+give no significant difference either: the smallest of the eight QLIKE
+$p$-values is 0.168.
+% Sources: 42 test publications: count printed and asserted in
+% code/04_har.ipynb; tables/har_revisions_coefficients.csv (main (pooled));
+% tables/har_signed_revisions_dm.csv (qlike_p, min = 0.168, gdp, h = 5).
+
+In the LSTM, also exploratory, the calendar channels lower the QLIKE at $h=1$
+(0.3163 against 0.3188, $p=0.002$) but not at $h=5$ ($p=0.910$). Adding $x_t$
+to the LSTM with calendar makes it worse, significantly so at $h=5$
+($p=0.016$). Even with the calendar, the LSTM's QLIKE at $h=1$ stays above
+that of HAR$^{*}$ (0.3152).
+% Source: table3.tex panel B (tables/dm_lstm_fed.csv, tables/lstm_losses.csv).
+
+\subsection{Q4 and Q5: announcements and crises}
+Table~\ref{tab:sub} splits the test period. Around announcements, the LSTM is
+not better than HAR$^{*}$: its QLIKE is higher by 0.0080 ($h=1$) and 0.0073
+($h=5$), and neither difference is significant. Since the LSTM has no gain on
+average, there is no gain to concentrate around the meetings; the answer to Q4
+is negative.
+
+The Gaussian process planned for announcement days was not fitted. The
+Brown--Forsythe test finds no difference between the dispersion of HAR$^{*}$
+residuals on the 141 days around the 47 scheduled meetings of 2002--2007 and
+on the 1,347 other days (standard deviations 0.313 and 0.309, statistic 0.41,
+$p=0.523$), so the criterion fixed in advance was not met.
+% Source: tables/gp_brown_forsythe.csv.
+
+The crises give the clearest result of the paper. In 2008--2009, the LSTM is
+much worse than HAR$^{*}$: its QLIKE is higher by 0.140 at $h=1$ and 0.225 at
+$h=5$, both with $p<0.001$. In 2020 and 2022 the sign reverses: the LSTM has a
+lower QLIKE, but the differences are not significant. The calendar does not
+change HAR$^{*}$ significantly in 2008--2009 or in 2020, but lowers its loss in
+2022 ($p=0.006$ at $h=1$, $0.013$ at $h=5$). These cells are exploratory, and several crossings
+of crises and announcements have fewer than 30 dates, so their $p$-values are
+not reliable.
+% Source: table4.tex (tables/subperiods_announcements_crises.csv).
+
+\begin{table}[tbhp]
+  \caption{Exploratory tests by sub-period, outside Holm. ``Dates'' is the
+  number of forecast dates in the cell and ``Mtg.'' the number of scheduled
+  meetings it touches. $\Delta$ is the mean daily QLIKE difference with
+  HAR$^{*}$ (negative: better than HAR$^{*}$); $p$ and $p_{\mathrm{MSE}}$ are
+  Diebold--Mariano $p$-values for QLIKE and MSE. $^{\dagger}$Fewer than 30
+  dates: $p$-value unreliable. What to look for: the large positive $\Delta$ of
+  the LSTM in 2008--2009, and the negative $\Delta$ of the calendar on
+  announcement days.}
+  \label{tab:sub}
+  \centering\footnotesize\setlength{\tabcolsep}{3pt}
+  % Source: tables/subperiods_announcements_crises.csv
+  % (code/08_announcements_crises_errors.ipynb); rows written by
+  % code/src/paper_tables.py (code/07_figures_tables.ipynb).
+  \begin{tabular}{lrrrrrrrrr}
+    \toprule
+    & & & & \multicolumn{3}{c}{LSTM vs HAR$^{*}$}
+      & \multicolumn{3}{c}{HAR$^{*}$ + cal.\ vs HAR$^{*}$} \\
+    \cmidrule(lr){5-7}\cmidrule(lr){8-10}
+    Cell & $h$ & Dates & Mtg. & $\Delta$ & $p$ & $p_{\mathrm{MSE}}$
+      & $\Delta$ & $p$ & $p_{\mathrm{MSE}}$ \\
+    \midrule
+    \tabinput{tables/table4.tex}
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Where the LSTM loses}\label{sec:errors}
+The error analysis locates the deficit of the LSTM. By year of origin, the
+LSTM has a lower QLIKE than HAR$^{*}$ in 14 of the 19 years at $h=1$ and 11 of
+19 at $h=5$; the years where it loses most are 2008 ($+0.080$ at $h=1$) and
+2009 ($+0.031$). By stock, it is better for 65 of the 100 stocks at $h=1$ and
+61 at $h=5$. The losses concentrate in financial stocks: in the Financials
+sector the LSTM's QLIKE is 0.341 against 0.305 for HAR$^{*}$ at $h=1$, and the
+largest gaps are those of AIG (0.481 against 0.336), Fifth Third (0.402 against
+0.308) and Bank of America (0.373 against 0.306). By level of volatility, the
+LSTM is better in the middle quintiles of $rv22$ and worse in the top one
+(0.331 against 0.312). Sorted by the surprise $y - rv22$, the LSTM is better
+when volatility falls back below its monthly level (bottom decile, 0.668
+against 0.697) and worse at volatility peaks (top decile, 1.316 against
+1.284). The ten worst dates of the LSTM are crash days on
+which HAR$^{*}$ also fails: the largest is 24 August 2015 (QLIKE 42.3 for the
+LSTM, 38.1 for HAR$^{*}$), the second 6 May 2010. None of the floored targets
+is among them.
+% Sources: tables/error_analysis.csv (by = year, ticker, sector,
+% rv22_quintile, surprise_group; counts of years and stocks with LSTM qlike <
+% HAR* qlike); tables/error_worst_dates.csv (stocks_with_floored_target = 0);
+
+\subsection{Robustness}
+Table~\ref{tab:robust} repeats T1--T4 under the five checks. No variant
+gives the LSTM a significant QLIKE gain. With 100 other stocks (R3) and with
+re-training on the whole purged sample (R5), the LSTM has a slightly lower
+QLIKE than HAR$^{*}$ at $h=1$, but far from significance. With a rolling
+five-year window (R2), it is significantly worse at both horizons. Windows of
+10 or 44 days and the Parkinson estimator do not change the picture. The
+calendar lowers the QLIKE of HAR$^{*}$ in every variant; the difference
+reaches $p<0.05$ only at $h=5$ in R3 and R5, outside Holm. Removing the six
+floored days changes no result.
+
+\begin{table}[tbhp]
+  \caption{Robustness of T1--T4, outside Holm. $\Delta$ is the mean daily
+  QLIKE difference A $-$ B (T1, T2: LSTM $-$ HAR$^{*}$; T3, T4: HAR$^{*}$ +
+  calendar $-$ HAR$^{*}$); DM statistics and $p$-values for QLIKE and MSE. R4
+  changes only the LSTM, so T3 and T4 are not repeated. What to look for: the
+  sign of T1 and T2 changes in R3 and R5 without becoming significant, and R2
+  makes the LSTM clearly worse.}
+  \label{tab:robust}
+  \centering\footnotesize\setlength{\tabcolsep}{4pt}
+  % Source: tables/table5_robustness.csv (code/09_robustness.ipynb),
+  % tables/dm_t1_t4_without_floored.csv (code/06_evaluation.ipynb); rows
+  % written by code/src/paper_tables.py (code/07_figures_tables.ipynb).
+  \begin{tabular}{llrrrrrr}
+    \toprule
+    & & & & \multicolumn{2}{c}{QLIKE} & \multicolumn{2}{c}{MSE} \\
+    \cmidrule(lr){5-6}\cmidrule(lr){7-8}
+    Variant & Test & $h$ & $\Delta$ & stat & $p$ & stat & $p$ \\
+    \midrule
+    \tabinput{tables/table5.tex}
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Interpretation}
+Three facts fit together. First, the LSTM loses almost all of its deficit in
+2008--2009, when its training windows held only the years 2002--2007, whose
+volatility never came close to that of late 2008 (Fig.~\ref{fig:vol}). Second, the checks that
+change the amount of training data move the result in the same direction: a
+shorter, rolling window makes the LSTM clearly worse (R2), and using the
+validation year for training removes the gap (R5). Third, after 2016, when the
+training sample covers a full cycle with two crises, the LSTM is slightly
+better than HAR$^{*}$ in most years. A plausible reading is that the LSTM needs
+more data, and especially more extreme data, than a daily sample from 2002
+offers, and that HAR, which only scales past volatility, copes better with
+values outside the training range. This reading is consistent with the
+results but was not tested directly.
+
+For the Fed variables, the calendar helps HAR on the days it is active, but
+those days are few, so the average gain stays below the noise of the daily
+loss. The SEP revisions are associated with higher volatility in sample, but
+with only 42 test publications a single coefficient cannot be estimated
+precisely enough to improve the forecast.

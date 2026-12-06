@@ -112,9 +112,11 @@ Stock prices come from Yahoo Finance via yfinance; SEP projections come from FRE
 | Fig. 4 losses around FOMC meetings | `figures/fig4_announcement_qlike.png` (data `tables/fig4_announcement_qlike.csv`) | `code/07_figures_tables.ipynb` |
 | Table 1 filters | `tables/table1_filters.csv` | `code/02_clean_merge.ipynb` |
 | Table 2 computing time | `tables/lstm_compute_time.csv` | `src.launch_lstm` (`src/run_parallel.py`), summarised in `code/05_lstm_walkforward.ipynb` |
-| Table 3 losses and tests | `tables/lstm_losses.csv`, `tables/dm_main_t1_t4.csv` | `code/06_evaluation.ipynb` |
+| Table 3 losses and tests | panel A: `tables/lstm_losses.csv`, `tables/dm_main_t1_t4.csv`; panel B: `tables/dm_har_revisions.csv`, `tables/har_revisions_losses.csv`, `tables/dm_lstm_fed.csv`, `tables/dm_har.csv`, `tables/har_losses.csv` | `code/06_evaluation.ipynb` (panel A, LSTM + Fed), `code/04_har.ipynb` (HAR rows of panel B) |
 | Table 4 crises and announcements | `tables/subperiods_announcements_crises.csv` | `code/08_announcements_crises_errors.ipynb` |
-| Table 5 robustness | `tables/table5_robustness.csv` | `code/09_robustness.ipynb` |
+| Table 5 robustness | `tables/table5_robustness.csv`, `tables/dm_t1_t4_without_floored.csv` | `code/09_robustness.ipynb`, `code/06_evaluation.ipynb` (row without floored days) |
+
+The LaTeX bodies of Tables 1 to 5 (`paper/tables/table*.tex`) are formatted from these CSV files by `code/src/paper_tables.py`, called at the end of `code/07_figures_tables.ipynb`; they hold no number that is not in the CSV files. The paper is compiled with `latexmk -pdf paper.tex` in `paper/` (SIAM template in `paper/Template_for_SIAM_Journals/`).
 
 ## Reference tables
 

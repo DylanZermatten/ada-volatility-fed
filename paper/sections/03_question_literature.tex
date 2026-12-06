@@ -1,0 +1,104 @@
+% Section 3: The research question and the relevant literature.
+% Generated with Claude Code (Anthropic) at Dylan Zermatten's request
+% ("write section 3 of the paper"); checked by Dylan.
+% Literature claims checked against the abstracts (OpenAlex, Federal Reserve
+% FEDS page for Bomfim) on 2026-12-06.
+\section{The research question and the relevant literature}\label{sec:question}
+
+\subsection{Research question and hypotheses}
+The question of this paper is whether a pooled LSTM forecasts the daily
+volatility of 100 large U.S.\ stocks better than HAR, at horizons of one and
+five trading days, and whether two pieces of information from the Federal
+Reserve add forecasting power: the calendar of scheduled FOMC meetings and the
+size of the revisions in the Summary of Economic Projections (SEP).
+
+Each sub-question of Section~\ref{sec:intro} becomes a comparison of two
+forecasts, A and B, on the same targets. The null hypothesis is always equal
+predictive accuracy, $\mathrm{E}[L^{A}_t - L^{B}_t] = 0$, where $L_t$ is the
+loss of day $t$ averaged over the 100 stocks; the alternative is two-sided.
+Four tests are the main tests and were fixed before any result was seen
+(\texttt{docs/analysis\_plan.md}, item~3):
+\begin{itemize}
+  \item T1 and T2 (Q1): LSTM against HAR$^{*}$, the better of a per-stock and
+    a pooled HAR on the 2007 validation year, at $h=1$ and $h=5$;
+  \item T3 and T4 (Q2): HAR$^{*}$ with the FOMC calendar against HAR$^{*}$,
+    at $h=1$ and $h=5$.
+\end{itemize}
+The four $p$-values are corrected with the method of Holm
+\cite{holm1979}. Q3 (SEP revisions), Q4 (announcement days), Q5 (crises) and
+the LSTM with Fed variables are exploratory: I report them in full, but
+outside the Holm correction, and I do not draw the main conclusion from them.
+I made this split because the revisions come from only 76 SEP
+publications, each shared by all 100 stocks, and because the crisis windows
+are short: these tests have few independent events and many cells. The
+calendar enters the main tests through HAR only, and the LSTM with Fed
+variables is exploratory. In HAR, the models with and without the calendar
+have the same structure and are both estimated by least squares, so a
+difference in loss comes from the two indicators alone. In the LSTM, it would
+be mixed with the noise of training: on the 2007 validation, the QLIKE of the
+same configuration ranges over $4\times10^{-4}$ across the three seeds at $h=5$.
+% Source: tables/lstm_tuning.csv, u16-lr0.001-d0, h = 5: seeds 0.161619,
+% 0.162026, 0.161871 (max - min = 4.07e-4).
+
+\subsection{Literature}
+
+\paragraph{Measuring and forecasting volatility}
+Volatility is not observed, so a forecast is evaluated against a proxy.
+Andersen and Bollerslev showed that standard volatility models look poor when
+judged against squared daily returns, but forecast well when the target is
+measured more precisely \cite{andersen1998}. Without intraday data, the daily
+range is the usual way to gain precision: Parkinson used the high and the low
+\cite{parkinson1980}, and Garman and Klass combined open, high, low and close
+into a more efficient estimator \cite{garman1980}. The HAR model of Corsi
+regresses future realized volatility on its daily, weekly and monthly averages;
+despite its simple structure, it reproduces long memory and forecasts well
+\cite{corsi2009}. It is now the benchmark that new models must beat. Patton
+showed that the ranking of two forecasts survives a noisy proxy only for a
+restricted class of loss functions, which contains the MSE and the QLIKE loss
+\cite{patton2011}. This result is the reason I use QLIKE as the main loss and
+report the MSE next to it.
+
+\paragraph{Machine learning for volatility}
+Recurrent neural networks can, in principle, learn the long-range dependence of
+volatility. The long short-term memory (LSTM) cell was designed to keep
+information over long sequences \cite{hochreiter1997}. Bucci compared
+feed-forward and recurrent networks with econometric models and found that
+recurrent networks, among them the LSTM, forecast realized volatility better
+\cite{bucci2020}. Christensen, Siggaard and Veliyev forecast the realized
+variance of the Dow Jones constituents with regularized regressions, trees and
+neural networks; with little tuning, the machine learning models beat the HAR
+family, even when they use only the HAR lags, and the gain is larger at longer
+horizons \cite{christensen2023}. Their target is the realized variance
+computed from intraday data.
+
+\paragraph{Monetary policy announcements and the stock market}
+Scheduled FOMC meetings are known in advance and the market behaves differently
+around them. Bomfim found that stock market volatility is abnormally low on the
+days before scheduled policy announcements, and that the surprise in the
+decision raises volatility in the short run \cite{bomfim2003}. Bernanke and
+Kuttner measured how much stock prices react to unexpected changes in the
+federal funds rate \cite{bernanke2005}. Lucca and Moench documented large
+excess equity returns in anticipation of scheduled FOMC announcements
+\cite{lucca2015}, and Savor and Wilson found that average returns are higher on
+days when inflation, unemployment or interest-rate news is scheduled
+\cite{savor2013}. These studies look at the index level and at returns or
+in-sample volatility; they do not ask whether the calendar improves an
+out-of-sample volatility forecast for individual stocks.
+
+\subsection{Gap and contributions}
+The studies above leave open whether the gains of recurrent networks hold with
+a daily range-based measure built from free open-high-low-close data, and
+whether the information that the Fed makes public in advance helps a volatility
+forecast. This paper contributes in three ways.
+\begin{enumerate}
+  \item It compares a pooled LSTM with per-stock and pooled HAR models on 100
+    stocks over 2008--2026, with Garman--Klass variance as the target, a
+    walk-forward design re-trained every year, and Diebold--Mariano tests
+    corrected for multiple testing.
+  \item It turns the FOMC calendar and the SEP revisions into predictors that
+    are known at the close of the forecast day, and tests whether they add
+    forecasting power to HAR and to the LSTM.
+  \item It fixes the tests, the loss, the crisis windows and the tuning grid in
+    a dated analysis plan before the final runs, and reports the results as
+    they came out, including null results.
+\end{enumerate}

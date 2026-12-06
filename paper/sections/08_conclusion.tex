@@ -1,0 +1,56 @@
+% Section 8: Conclusion.
+% Generated with Claude Code (Anthropic) at Dylan Zermatten's request
+% ("write the Conclusion; do as you see fit"); checked by Dylan.
+% Every number repeats one of Section 7 and has the same source
+% (tables/lstm_losses.csv, tables/dm_main_t1_t4.csv, table4.tex).
+\section{Conclusion}\label{sec:conclusion}
+
+This paper asked whether a small pooled LSTM forecasts the daily volatility of
+100 large S\&P~500 stocks better than HAR, and whether the FOMC calendar and
+the size of the SEP revisions add forecasting power. On the test period
+2008--2026, the answer to both main questions is negative. The LSTM has a
+higher mean QLIKE than the best HAR model at one and five days (0.319 against
+0.315, and 0.199 against 0.191), and neither difference is significant after
+the Holm correction (adjusted $p=0.387$ and $0.082$). The FOMC calendar lowers
+the QLIKE of HAR very slightly, without significance (adjusted $p=0.408$). The
+SEP revision index, tested on 42 publications from 2016, does not improve the
+forecast either. These null results are the answer to the question as it was
+fixed before the runs, and I report them as such.
+
+The exploratory analyses say where the signal is. The LSTM loses almost all of
+its ground in the 2008--2009 crisis, when its training sample had never seen
+such volatility; after 2016 it is slightly better than HAR in most years, but
+this was not tested. The calendar helps on the few days around a scheduled
+meeting, where it lowers the loss of HAR significantly, but these days are too
+few to move the average over all days. The lesson for a forecaster is
+practical: on daily data from 2002, a linear HAR model remains a hard
+benchmark, and a recurrent network does not replace it without a longer and
+more varied training sample.
+
+\emph{Limitations.} Five limits restrict these conclusions.
+\begin{enumerate}
+  \item The universe keeps only stocks still in the S\&P~500 in 2026 and
+    listed since 2002, so firms that failed or left the index are missing, and
+    the sample is probably calmer than the market in real time
+    (Section~\ref{sec:data}).
+  \item The Garman--Klass variance ignores the overnight gap, so the target
+    misses news released outside trading hours.
+  \item Only one small LSTM architecture was tried, with six configurations
+    tuned on the first window; a larger network or a longer search might do
+    better, but would also have more room to fit the validation year by chance.
+  \item The tests of the revisions rest on 42 publications, which is little to
+    estimate a single coefficient precisely.
+  \item HAR$^{*}$ was chosen on the 2007 validation year and turned out to be
+    the weaker of the two HAR models on the test period, so the main tests
+    compare the LSTM with a benchmark that is not the best one available ex
+    post.
+\end{enumerate}
+
+\emph{Next steps.} Three extensions follow from these results. First, a
+measure built from intraday returns, together with the overnight return, would
+give a more precise target and capture overnight news. Second, the LSTM could
+be trained on more data, for example on the 367 stocks with a full history or
+on a longer sample, to test directly whether the lack of extreme training data
+explains its deficit in 2008--2009. Third, the Fed variables could be tested
+only on the days where they are active, as a model of announcement days,
+rather than as regressors that are zero on most days.

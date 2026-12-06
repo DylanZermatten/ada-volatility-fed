@@ -1,0 +1,60 @@
+% Section 9: Appendix, declaration of tools.
+% Generated with Claude Code (Anthropic) at Dylan Zermatten's request
+% ("write the appendix; do as you see fit"); checked by Dylan.
+% Sources: the author's log of AI use (kept outside the repository), the
+% origin header of each file in code/, docs/plan-change-2026-12-05-codex.md,
+% requirements.txt, LICENSE_DATA.md, the header of
+% paper/Template_for_SIAM_Journals/siamart171218.cls.
+\section{Declaration of tools}\label{sec:tools}
+
+I kept a dated log of every use of an AI tool during the project. Each line
+gives the date, the tool, the task, what was generated and what I checked.
+The three tools below are all the AI tools that appear in it.
+
+\begin{description}
+  \item[Claude (Anthropic), chat interface, November 2026.] Used before the
+    project was signed off to draft the detailed project plan and the folder
+    organisation; to correct the two draft notebooks that downloaded the
+    prices and the SEP vintages (paths, the FRED key read from an environment
+    variable, removal of unrelated cells); to compare the data read on my
+    computer and on Nuvolos; to transcribe the December 2015 SEP values from
+    two Federal Reserve documents, which I later checked against the
+    Fed's official projection table; and to
+    help me draft my e-mails and messages to the supervisor about the Fed
+    variables and the sign-off.
+  \item[Claude Code (Anthropic), from 30 November 2026.] Used to write the
+    code of the repository: every module of \texttt{code/src/}, all the notebooks of
+    \texttt{code/}, the tests of \texttt{code/tests/}, the script
+    that formats the tables of this paper (\texttt{code/src/paper\_tables.py})
+    and the README. Each file names the tool and what it was asked to produce
+    in its header. Claude Code also wrote the first drafts of the analysis plan
+    and of the dated plan-change notes, from my decisions, checked each
+    reference of this paper against its source, and drafted the text of this
+    paper section by section from the tables and figures produced by the code.
+    For each open choice of the method, Claude Code listed the options with a
+    recommendation; I took the decision, often by accepting its
+    recommendation, and the decision is dated in the analysis plan or in a
+    plan-change note. I reviewed and validated each step before the next one.
+  \item[Codex (OpenAI), 5 December 2026.] Used once for an independent review
+    of the code. I answered its findings point by point; the decisions taken
+    and the resulting re-runs are recorded in
+    \texttt{docs/plan-change-2026-12-05-codex.md}.
+\end{description}
+
+\emph{Course material and third-party code.} No code was copied from the
+course material, from another student's project or from a project of a
+previous year. The method follows the cited literature. The code uses the
+following open-source Python packages, at the versions of
+\texttt{requirements.txt}: NumPy, pandas, SciPy, statsmodels, scikit-learn,
+lxml, Jupyter and nbconvert (BSD licences), PyTorch (BSD-3), Matplotlib
+(Matplotlib licence, based on the PSF licence), yfinance, fredapi and requests
+(Apache-2.0), and pytest (MIT).
+
+\emph{Template and data.} This paper uses the SIAM \LaTeX{} class
+\texttt{siamart171218} and the \texttt{siamplain} bibliography style, which
+SIAM allows to be distributed only together with all the files of its macro
+distribution; the full set is therefore included in
+\texttt{paper/Template\_for\_SIAM\_Journals/}. The sources and terms of use of
+the data (Yahoo Finance through yfinance, FRED/ALFRED, the Federal Reserve
+Board website and the list of S\&P~500 members) are listed in
+\texttt{LICENSE\_DATA.md}.

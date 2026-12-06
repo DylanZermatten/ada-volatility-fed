@@ -1,5 +1,5 @@
-# created: 2026-12-06T13:23:16
-# commit: bce3a6ee683136c9833b4f976ad6f39db0c89324 + uncommitted changes
+# created: 2026-12-06T17:50:33
+# commit: ae6b7262e21417d6d4a7ed0e457897bff3834d8c + uncommitted changes
 # note: Fig. 3: d_t = daily mean QLIKE of A minus HAR*; negative = A better
 h,pair,date,d,cum_d
 1,LSTM - HAR*,2008-01-02,-0.00611766218737958,-0.00611766218737958

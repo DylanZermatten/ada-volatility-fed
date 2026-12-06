@@ -1,0 +1,82 @@
+% Section 6: The implementation.
+% Generated with Claude Code (Anthropic) at Dylan Zermatten's request
+% ("write section 6 of the paper"); checked by Dylan.
+% Sources: README.md, requirements.txt, tables/lstm_compute_time.csv,
+% docs/analysis_plan.md (items 9 and 11, checks recorded), outputs of
+% code/05_lstm_walkforward.ipynb, pytest run of 2026-12-06 (160 passed).
+\section{The implementation}\label{sec:implementation}
+
+\subsection{Code and environment}
+The project is a public Git repository. Ten notebooks run the analysis in
+order, from \texttt{01\_get\_data} (checksums and counts of the raw data) to
+\texttt{10\_signed\_revisions}; the logic lives in modules of
+\texttt{code/src/}, so that a function used by two notebooks is written once.
+One file, \texttt{config.py}, holds every path, date, seed and fixed setting;
+paths are relative to the repository, so the same code runs on a laptop and on
+the course server. The code uses Python 3.12 with pandas, statsmodels and
+SciPy for HAR and the tests, and PyTorch 2.2.2 for the LSTM; all versions are
+pinned in \texttt{requirements.txt}. The README gives the commands of a fast
+path, which rebuilds every table and figure from saved forecasts, and of a full
+path, which retrains everything.
+
+\subsection{Checks}
+Three kinds of checks protect the results. First, 160 automated tests
+(\texttt{pytest}) cover the target, the losses, the Diebold--Mariano and Holm
+procedures, the walk-forward splits and the Fed variables. Six of them are the
+leakage tests of the plan: the target uses no input date, the normalization
+uses only training statistics, training ends at least $h$ days before the
+test, no revision appears before its publication, no unscheduled meeting
+enters the calendar indicators, and the choice of the 100 stocks uses only the
+volume of 2002. Second, two demonstrations in
+\texttt{05\_lstm\_walkforward} show that the network can learn: it drives the
+error on a mini-batch of 256 windows from 1.199 to $10^{-5}$, and the same seed
+trained twice gives identical forecasts. Third, every saved forecast records
+the protocol, a fingerprint of the training code and of the data; the
+evaluation refuses a file whose fingerprint differs from the current one.
+% Sources: pytest (160 passed, 6 Dec. 2026); code/tests/test_no_leakage.py
+% (test no. 6, docstring names tests 1-5); code/05_lstm_walkforward.ipynb
+% outputs (MSE 1.19913 at step 1, 0.00001 at step 1500; max difference 0.00e+00).
+
+\subsection{Computation}
+All results were produced on a MacBook Pro with an Intel processor (macOS
+15.8.3), on the CPU only. The LSTM tasks run in three processes with one
+PyTorch thread each; on the first window, this gives forecasts identical to a
+single run, with a maximum absolute difference of 0.0
+(\texttt{docs/analysis\_plan.md}, checks recorded). A task is one model, one
+horizon, one test year and one seed, and it is saved as soon as it ends; a
+second launch reuses only the tasks whose fingerprint matches, so a run cut by
+sleep or a crash resumes where it stopped.
+
+Before the first run, I projected 32 to 46 hours for the whole LSTM scope in a
+single process, and decided that no computing lever was needed (item~11).
+Table~\ref{tab:time} gives the measured time of the main grid: 360 tasks in
+3.5 hours of wall time, or 10.2 hours of single-process time. The grid was run
+twice: first on 2 December, then again on 5--6 December after a code review,
+which changed the panel and the training code
+(\texttt{docs/plan-change-2026-12-05-codex.md}); only the second run is
+used. The 684 robustness tasks took 6 hours 27 minutes. The LSTM forecasts
+(about 650\,MB) are too large for Git and are provided as an archive with the
+submission.
+% TODO (Dylan): add the result of the Nuvolos reproduction test (README,
+% "to be completed") once it has been run.
+
+\begin{table}[tbhp]
+  \caption{Computing time of the main LSTM grid (second run, 5--6 December
+  2026). One task = one specification, horizon, test year and seed; ``wall''
+  is the elapsed time with three processes, ``tasks'' the sum of the task
+  times. Note that the calendar adds little cost, and that $h=5$ is faster
+  because its tuned network has 16 units instead of 32.}
+  \label{tab:time}
+  \centering
+  % Source: tables/lstm_compute_time.csv, rows finished 2026-12-05 23:03 to
+  % 2026-12-06 01:50; written by src.launch_lstm (src/run_parallel.py);
+  % minutes = seconds / 60, totals = sums of the eight rows; rows written by
+  % code/src/paper_tables.py (code/07_figures_tables.ipynb).
+  \begin{tabular}{llrrr}
+    \toprule
+    LSTM specification & $h$ & Tasks & Wall (min) & Tasks (min) \\
+    \midrule
+    \tabinput{tables/table2.tex}
+    \bottomrule
+  \end{tabular}
+\end{table}
