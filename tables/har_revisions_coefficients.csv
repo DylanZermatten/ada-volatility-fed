@@ -1,5 +1,5 @@
-# created: 2026-12-05T22:09:39
-# commit: 9bd8fe0bbe6f0aa48cbe7ed0be15195f8c5dafa3 + uncommitted changes
+# created: 2026-12-06T13:35:09
+# commit: bce3a6ee683136c9833b4f976ad6f39db0c89324 + uncommitted changes
 # seed: 42
 # se: Driscoll-Kraay (pooled models only)
 analysis,h,year,n_train,b_sep_rev,se_dk_sep_rev,dk_lag

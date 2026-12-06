@@ -130,6 +130,30 @@ def holm_t1_t4(dm: pd.DataFrame) -> pd.DataFrame:
     return dm
 
 
+def base_forecasts(panel: pd.DataFrame, out: Path = FORECASTS, tables: Path = TABLES) -> tuple:
+    """Test forecasts 2008-2026 with losses: HAR* base, HAR* + calendar and the LSTM base (mean of 3 seeds), h = 1
+    and 5, keyed (model, h). Shared by 07_figures_tables and 08_announcements_crises_errors (req. 4.9).
+    Returns (fc, configs, provenance)."""
+    tune = pd.read_csv(Path(tables) / "lstm_tuning.csv", comment="#")
+    configs = {h: tune[(tune["h"] == h) & tune["retained"]]["config"].item() for h in (1, 5)}
+    inv = inventory(out, configs)
+    inv = inv[inv["spec"] == "base"]
+    assert inv["present"].all() and len(inv) == 2 * 19 * 3
+    grid = load_grid(inv)
+    prov = check_provenance(grid, tune, panel)
+    star = pd.read_csv(Path(tables) / "har_validation_2007.csv", comment="#").query("har_star")
+    fc = {}
+    for h in (1, 5):
+        kind = star.loc[star["h"] == h, "model"].item()
+        for name in ("base", "calendar"):
+            har = pd.read_csv(Path(out) / f"har_{kind}_{name}_h{h}.csv.gz", comment="#", parse_dates=["date"])
+            fc[(f"HAR* {name}", h)] = add_losses(with_target(har, panel, h, range(2008, 2027), f"HAR* {name}"))
+        g = plain(grid[(grid["h"] == h) & (grid["part"] == "test")])
+        fc[("LSTM", h)] = add_losses(with_target(aggregate_seeds(g), panel, h, range(2008, 2027), "LSTM"))
+        print(f"h={h}: HAR* = {kind}, LSTM config {configs[h]}, rows {len(fc[('LSTM', h)]):,}")
+    return fc, configs, prov
+
+
 def main(out: Path = FORECASTS, tables: Path = TABLES) -> None:
     tune = pd.read_csv(Path(tables) / "lstm_tuning.csv", comment="#")
     configs = {h: tune[(tune["h"] == h) & tune["retained"]]["config"].item() for h in (1, 5)}

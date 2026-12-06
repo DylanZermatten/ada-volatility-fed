@@ -128,7 +128,8 @@ def walk_forward(panel: pd.DataFrame, h: int, kind: str, features: list, years=r
         f = m.predict_var(te)
         out.append(pd.DataFrame({"ticker": te["ticker"].to_numpy(), "date": te["date"].to_numpy(), "year": year,
                                  "sigma2": np.exp(te[f"y{h}"].to_numpy()), "f": f}))
-        row = {"year": year, "n_train": int(train.sum()), "n_test": len(te), "c": m.c, "dropped": len(m.dropped)}
+        row = {"year": year, "n_train": int(train.sum()), "n_test": len(te), "c": m.c, "dropped": len(m.dropped),
+               "train_first": p.loc[train, "date"].min(), "train_last": p.loc[train, "date"].max()}   # P-023
         if kind == "pooled":
             row.update({f"b_{k}": v for k, v in m.slopes.items()} | {f"se_dk_{k}": v for k, v in m.se_dk.items()}
                        | {f"se_ols_{k}": v for k, v in m.se.items()} | {"dk_lag": m.dk_lag})

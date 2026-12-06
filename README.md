@@ -40,6 +40,7 @@ tar -xzf <archive>.tar.gz          # restores outputs/forecasts/ and outputs/rob
 jupyter nbconvert --to notebook --execute --inplace code/02_clean_merge.ipynb   # panel (data/processed/)
 jupyter nbconvert --to notebook --execute --inplace code/04_har.ipynb           # HAR (minutes)
 jupyter nbconvert --to notebook --execute --inplace code/06_evaluation.ipynb    # LSTM evaluation, T1-T4, Holm
+jupyter nbconvert --to notebook --execute --inplace code/07_figures_tables.ipynb # Fig. 1-4 of the paper
 jupyter nbconvert --to notebook --execute --inplace code/08_announcements_crises_errors.ipynb
 jupyter nbconvert --to notebook --execute --inplace code/09_robustness.ipynb    # R1-R5, Table 5
 ```
@@ -61,7 +62,7 @@ Running the same command again resumes: a saved task is reused only if its proto
 a lock per task makes a second launcher wait for the first one's output and check it.
 A reduced end-to-end check (`--smoke-tickers`, `--years-limit`, `--max-epochs`) must be given its own `--out` and `--tables` folders.
 
-3. Evaluation and analyses: `06_evaluation`, then `05_lstm_walkforward` (demonstrations; it reads the task inventory written by 06), then `08_announcements_crises_errors`, then `10_signed_revisions` (signed SEP revisions per series, exploratory; HAR only, after `04_har`).
+3. Evaluation and analyses: `06_evaluation`, then `05_lstm_walkforward` (demonstrations; it reads the task inventory written by 06), then `07_figures_tables` (Fig. 1-4), then `08_announcements_crises_errors`, then `10_signed_revisions` (signed SEP revisions per series, exploratory; HAR only, after `04_har`).
 4. Robustness LSTM (684 tasks: R1 Parkinson, R2 rolling window, R3 drawn stocks, R4 windows of 10 and 44 days, R5 whole purged sample), after step 2 (R5 reuses the best epochs of the main grid):
 
 ```bash
@@ -80,11 +81,12 @@ then `09_robustness` (Table 5).
 | Step | Mac | Nuvolos |
 |---|---|---|
 | `02_clean_merge` | 14 s | to be measured |
-| `04_har` | 3 min 38 s | to be measured |
+| `04_har` | 4 min 7 s (6.12.2026, nbconvert wall time) | to be measured |
 | LSTM tuning and grid (`src.launch_lstm`) | to be completed after the run of December 2026 | not run |
 | `05_lstm_walkforward` | 3 min 3 s | to be measured |
 | `06_evaluation` | to be measured | to be measured |
-| `08_announcements_crises_errors` | to be measured | to be measured |
+| `07_figures_tables` | 1 min 9 s (6.12.2026) | to be measured |
+| `08_announcements_crises_errors` | 1 min 52 s (6.12.2026) | to be measured |
 | Robustness LSTM (`src.robust_lstm`) | 6 h 27 min (run of 5.12.2026) | not run |
 | `09_robustness` | to be measured | to be measured |
 | `10_signed_revisions` | 1 min 10 s (6.12.2026) | to be measured |
@@ -99,6 +101,20 @@ Stock prices come from Yahoo Finance via yfinance; SEP projections come from FRE
 
 - 4.24: running time and machine (sections Machine and Running time).
 - 4.25: code, saved forecasts (archive provided with the submission, see Fast path), and a statement of the machine used.
+
+## Figures and tables of the paper
+
+| Paper | File | Produced by |
+|---|---|---|
+| Fig. 1 walk-forward scheme | `figures/fig1_walkforward.png` (data `tables/fig1_walkforward_windows.csv`) | `code/07_figures_tables.ipynb` |
+| Fig. 2 mean volatility | `figures/fig2_mean_volatility.png` (data `tables/fig2_mean_volatility.csv`) | `code/07_figures_tables.ipynb` |
+| Fig. 3 cumulative QLIKE difference | `figures/fig3_cumulative_qlike.png` (data `tables/fig3_daily_qlike_difference.csv`) | `code/07_figures_tables.ipynb` |
+| Fig. 4 losses around FOMC meetings | `figures/fig4_announcement_qlike.png` (data `tables/fig4_announcement_qlike.csv`) | `code/07_figures_tables.ipynb` |
+| Table 1 filters | `tables/table1_filters.csv` | `code/02_clean_merge.ipynb` |
+| Table 2 computing time | `tables/lstm_compute_time.csv` | `src.launch_lstm` (`src/run_parallel.py`), summarised in `code/05_lstm_walkforward.ipynb` |
+| Table 3 losses and tests | `tables/lstm_losses.csv`, `tables/dm_main_t1_t4.csv` | `code/06_evaluation.ipynb` |
+| Table 4 crises and announcements | `tables/subperiods_announcements_crises.csv` | `code/08_announcements_crises_errors.ipynb` |
+| Table 5 robustness | `tables/table5_robustness.csv` | `code/09_robustness.ipynb` |
 
 ## Reference tables
 

@@ -1,5 +1,5 @@
-# created: 2026-12-06T11:41:12
-# commit: dafa7fea593189e71154e9aa90b69aac7f986306 + uncommitted changes
+# created: 2026-12-06T13:25:02
+# commit: bce3a6ee683136c9833b4f976ad6f39db0c89324 + uncommitted changes
 # note: Q21a dating; DM on the daily mean loss difference restricted to the cell's dates; Q22a meetings
 cell,test,A,B,h,loss,dates,meetings,loss_A,loss_B,mean_diff,dm_stat,dm_p,dm_lag,dm_note,holm
 "announcement [-1,+1]",T1,LSTM,HAR* base,1,qlike,450,150,0.3299181667995499,0.3219228746538224,0.007995292145727473,0.8209121992291256,0.4116962817905636,5.0,,"outside Holm (exploratory, list B5)"

@@ -1,5 +1,5 @@
-# created: 2026-12-06T11:41:19
-# commit: dafa7fea593189e71154e9aa90b69aac7f986306 + uncommitted changes
+# created: 2026-12-06T13:25:08
+# commit: bce3a6ee683136c9833b4f976ad6f39db0c89324 + uncommitted changes
 # note: Q24a, Q21a; 10 forecast origins with the highest LSTM daily mean QLIKE; target period target_start..target_end
 origin,target_start,target_end,qlike_LSTM,qlike_HAR*,mse_LSTM,mse_HAR*,stocks_with_floored_target,h
 2015-08-21,2015-08-24,2015-08-24,42.30356376247158,38.08108790099544,8.739511933113818e-05,8.715148475025405e-05,0,1

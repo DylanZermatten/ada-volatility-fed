@@ -1,5 +1,5 @@
-# created: 2026-12-05T22:05:43
-# commit: 9bd8fe0bbe6f0aa48cbe7ed0be15195f8c5dafa3 + uncommitted changes
+# created: 2026-12-06T13:31:40
+# commit: bce3a6ee683136c9833b4f976ad6f39db0c89324 + uncommitted changes
 # seed: 42
 # window: train 2002-2006, validation 2007
 h,model,qlike_2007,mse_2007,c,mean_const,mean_rv1,mean_rv5,mean_rv22,har_star

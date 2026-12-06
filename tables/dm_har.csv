@@ -1,5 +1,5 @@
-# created: 2026-12-05T22:08:08
-# commit: 9bd8fe0bbe6f0aa48cbe7ed0be15195f8c5dafa3 + uncommitted changes
+# created: 2026-12-06T13:33:44
+# commit: bce3a6ee683136c9833b4f976ad6f39db0c89324 + uncommitted changes
 # seed: 42
 # period: 2008-01-02 to 2026-11-02
 # nw_lag: max(h-1, floor(4 (T/100)^(2/9)))
