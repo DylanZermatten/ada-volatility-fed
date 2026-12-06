@@ -75,10 +75,23 @@ def test_brown_forsythe_uses_2002_2007_targets_only():
 
 
 def test_brown_forsythe_detects_a_dispersion_difference():
-    """Sanity check of the statistic: window days with 3 times the dispersion are detected."""
-    from scipy.stats import levene
-    rng = np.random.default_rng(0)
-    assert levene(rng.normal(0, 3, 150), rng.normal(0, 1, 1300), center="median").pvalue < 1e-6
+    """The project's function (not scipy directly, Codex review of 5.12, m9) detects a common shock with 3 times
+    the dispersion on the target days [-1, +1] around meetings, and finds nothing without the effect."""
+    from src.volatility import har_features, targets
+    dates = pd.bdate_range("2002-01-02", "2007-12-31")
+    meetings = pd.DatetimeIndex(dates[60::30])
+    near = pd.Series(dates, index=dates).isin(sp.announcement_windows(dates, meetings).index).to_numpy()
+
+    def panel(scale):
+        rng = np.random.default_rng(7)
+        common = rng.normal(0, 0.3, len(dates)) * np.where(near, scale, 1.0)
+        p = pd.concat([pd.DataFrame({"ticker": t, "date": dates, "gk": np.exp(-8 + common + rng.normal(0, 0.3, len(dates)))})
+                       for t in ("A", "B", "C", "D")], ignore_index=True)
+        return p.join(targets(p)).join(har_features(p))
+
+    with_effect, without = sp.brown_forsythe(panel(3.0), meetings), sp.brown_forsythe(panel(1.0), meetings)
+    assert with_effect["pvalue"] < 1e-6 and with_effect["sd_window"] > 2 * with_effect["sd_other"]
+    assert without["pvalue"] > 0.01 and not without["gp_triggered"]
 
 
 def test_mean_acf_of_white_noise_is_small():
@@ -116,8 +129,12 @@ def test_worst_dates_flags_floored_targets():
     fc.loc[4, "qlike"] = 50.0                                           # A, origin day 4: worst date
     r = sp.error_rows({"LSTM": fc, "HAR*": fc.assign(qlike=0.0)}, panel, uni, 1)
     w = sp.worst_dates(r, panel, 1, "LSTM", "HAR*", 3)
-    assert w["date"].iloc[0] == panel["date"].iloc[4].date() and w["stocks_with_floored_target"].tolist()[0] == 1
+    assert w["origin"].iloc[0] == panel["date"].iloc[4].date() and w["stocks_with_floored_target"].tolist()[0] == 1
+    assert w["target_start"].iloc[0] == w["target_end"].iloc[0] == panel["date"].iloc[5].date()     # Q21a, m1
     assert (w["qlike_HAR*"] == 0).all() and w["stocks_with_floored_target"].tolist()[1:] == [0, 0]
+    assert {"mse_LSTM", "mse_HAR*"} <= set(w.columns)                                              # item 1
+    w5 = sp.worst_dates(sp.error_rows({"LSTM": fc, "HAR*": fc}, panel.rename(columns={"y1": "y5"}), uni, 5), panel, 5, "LSTM", "HAR*", 1)
+    assert w5["target_start"].iloc[0] == panel["date"].iloc[5].date() and w5["target_end"].iloc[0] == panel["date"].iloc[9].date()
 
 
 def test_coef_bands_and_binned_residuals():

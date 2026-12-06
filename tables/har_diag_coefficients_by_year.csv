@@ -1,5 +1,5 @@
-# created: 2026-12-05T13:22:17
-# commit: 88f08d41cd936981e1ef77219666d14c012c7e78 + uncommitted changes
+# created: 2026-12-06T10:36:46
+# commit: 9bd8fe0bbe6f0aa48cbe7ed0be15195f8c5dafa3 + uncommitted changes
 # note: Q25a; median and 10-90 % band over stocks
 year,coef,median,q10,q90,h
 2008,const,-1.1649445278351998,-2.2407247869109366,-0.7353612402702604,1

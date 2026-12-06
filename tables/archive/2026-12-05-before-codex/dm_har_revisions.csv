@@ -1,0 +1,17 @@
+# created: 2026-12-02T11:00:56
+# commit: 77c388624df11aff77d10da43e937e79da255865 + uncommitted changes
+# seed: 42
+# family: exploratory, outside Holm
+analysis,A,B,mean_d,stat,pvalue,lag,T,loss,h,n_rows
+main (pooled),with sep_rev,without sep_rev,0.00010628403839036416,0.42728869209682135,0.6691690680407049,8,2723,qlike,1,272300
+main (pooled),with sep_rev,without sep_rev,8.549111497757412e-10,1.1659010400380831,0.24365445844802402,8,2723,mse,1,272300
+main (pooled),with sep_rev,without sep_rev,0.00013661005479101415,1.1785248368122794,0.2385874367418116,8,2719,qlike,5,271900
+main (pooled),with sep_rev,without sep_rev,2.7382038183920634e-10,1.1159718555364377,0.26443418198386237,8,2719,mse,5,271900
+"complementary (per-stock, common coef.)",with sep_rev,without sep_rev,0.00010971616526448544,0.43310221281527395,0.6649405152736173,8,2723,qlike,1,272300
+"complementary (per-stock, common coef.)",with sep_rev,without sep_rev,8.911443755125051e-10,1.1676553266535603,0.24294582344015736,8,2723,mse,1,272300
+"complementary (per-stock, common coef.)",with sep_rev,without sep_rev,0.00014126707082512768,1.1764666777151092,0.2394084405980822,8,2719,qlike,5,271900
+"complementary (per-stock, common coef.)",with sep_rev,without sep_rev,2.758509522932982e-10,1.0252059317046578,0.3052660299901586,8,2719,mse,5,271900
+June 2020 robustness (pooled),with sep_rev,without sep_rev,0.00011663078205997799,0.4728755071399147,0.6363020000759261,8,2723,qlike,1,272300
+June 2020 robustness (pooled),with sep_rev,without sep_rev,8.598641162480855e-10,1.1738582590735696,0.2404518039581125,8,2723,mse,1,272300
+June 2020 robustness (pooled),with sep_rev,without sep_rev,0.00017304404854637072,1.385929276456363,0.16576850013952527,8,2719,qlike,5,271900
+June 2020 robustness (pooled),with sep_rev,without sep_rev,2.873572287302642e-10,1.1689862683870196,0.24240916385586286,8,2719,mse,5,271900

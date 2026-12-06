@@ -1,0 +1,10 @@
+# created: 2026-12-05T21:44:52
+# commit: 9bd8fe0bbe6f0aa48cbe7ed0be15195f8c5dafa3 + uncommitted changes
+# note: one code identity per variant; data_id checked
+variant,check,code_id,rows_h1,rows_h5
+parkinson,R1,3253840f33099a3e,473800,473400
+rolling,R2,9b8ac87ba8e07118,473800,473400
+stocks,R3,9b8ac87ba8e07118,473800,473400
+window10,R4,9b8ac87ba8e07118,473800,473400
+window44,R4,9b8ac87ba8e07118,473800,473400
+full,R5,9b8ac87ba8e07118,473800,473400

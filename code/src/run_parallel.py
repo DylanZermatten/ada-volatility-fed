@@ -246,6 +246,7 @@ def record_time(name: str, cfg: dict, horizons, res: list, wall: float, procs: i
     with open(path.with_name(path.name + ".lock"), "w") as lk:
         fcntl.flock(lk, fcntl.LOCK_EX)
         old = pd.read_csv(path, comment="#") if path.exists() else pd.DataFrame()
+        old = old.rename(columns={"busy": "waited"})   # name of the column before 2.12 (Codex review of 5.12, m6)
         write_csv(pd.concat([old, row], ignore_index=True), path, note="computing time of each LSTM run")
         fcntl.flock(lk, fcntl.LOCK_UN)
 

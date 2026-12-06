@@ -1,5 +1,5 @@
-# created: 2026-12-05T13:22:17
-# commit: 88f08d41cd936981e1ef77219666d14c012c7e78 + uncommitted changes
+# created: 2026-12-06T10:36:46
+# commit: 9bd8fe0bbe6f0aa48cbe7ed0be15195f8c5dafa3 + uncommitted changes
 # note: Q25a; per-stock coefficients, window of test year 2026
 coef,count,mean,std,min,10%,50%,90%,max,h
 const,100.0,-1.1602698718690976,0.3323602813211672,-2.041651609840819,-1.6295093310992674,-1.1048922243762338,-0.792623361476372,-0.6401352810036919,1

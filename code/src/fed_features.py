@@ -81,19 +81,27 @@ def sep_rev(dates, as_of_year: int, revs: dict | None = None, exclude=(), before
 # 17-18 March 2020 was replaced by the meeting of Sunday 15 March 2020 (Powell press conference, 15.03.2020,
 # transcript pp. 5 and 14): it counts at the closes up to Friday 13 March, no longer from the close of 16 March.
 CANCELLATION_PUBLIC = {pd.Timestamp("2020-03-18"): pd.Timestamp("2020-03-15")}
+# SEP publication -> day it was first announced, when that is later than 5 trading days before it (Codex review of
+# 5.12, B2). The first SEP, published with the minutes on 20.11.2007, was announced by the Fed press release of
+# 14.11.2007 at 9:10 a.m. (federalreserve.gov/newsevents/pressreleases/monetary20071114a.htm): it counts at the
+# closes from 14 November on, not at the close of 13 November. The same release announced the 2008 SEP schedule
+# (minutes of the January, April, June and October meetings).
+ANNOUNCEMENT_PUBLIC = {pd.Timestamp("2007-11-20"): pd.Timestamp("2007-11-14")}
 
 
-def _next_h(dates, events, h: int, withdrawn: dict | None = None) -> pd.Series:
+def _next_h(dates, events, h: int, withdrawn: dict | None = None, announced: dict | None = None) -> pd.Series:
     """0/1 at origin t (close of t): an event, as publicly known at the close of t, falls on one of the
     trading days t+1, ..., t+h. withdrawn: {event: day its cancellation became public}; such an event counts
-    only at closes strictly before that day."""
+    only at closes strictly before that day. announced: {event: day it was first announced (before the close)};
+    such an event counts only at closes on or after that day."""
     dates = pd.DatetimeIndex(dates)
     ev = pd.DatetimeIndex([e for e in events if dates[0] <= e <= dates[-1]])
     assert ev.isin(dates).all(), "an event date is not a trading day"
     x = np.zeros(len(dates), dtype=np.int8)
     for e, p in zip(ev, dates.get_indexer(ev)):
         lo = max(p - h, 0)
-        known = dates[lo:p] < (withdrawn or {}).get(e, pd.Timestamp.max)
+        known = ((dates[lo:p] < (withdrawn or {}).get(e, pd.Timestamp.max))
+                 & (dates[lo:p] >= (announced or {}).get(e, pd.Timestamp.min)))
         x[lo:p] = np.maximum(x[lo:p], known.astype(np.int8))
     return pd.Series(x, index=dates)
 
@@ -126,7 +134,8 @@ def sep_next_h(dates, h: int, cal: pd.DataFrame | None = None) -> pd.Series:
     cal = load_calendar() if cal is None else cal
     pub = sep_publication_dates(cal)
     assert pub.min() >= FIRST_SEP
-    return _next_h(dates, pub, h, _withdrawn(cal)).rename(f"sep_next_{h}")
+    assert set(ANNOUNCEMENT_PUBLIC) <= set(pub), "an announcement date must belong to a SEP publication"
+    return _next_h(dates, pub, h, _withdrawn(cal), ANNOUNCEMENT_PUBLIC).rename(f"sep_next_{h}")
 
 
 def sep_rev_lstm(dates, last_origin, revs: dict | None = None) -> pd.Series:

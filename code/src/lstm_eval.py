@@ -36,9 +36,17 @@ def inventory(out: Path, configs: dict) -> pd.DataFrame:
     return inv
 
 
-def load_grid(inv: pd.DataFrame) -> pd.DataFrame:
-    """Read exactly the inventory paths; every file must carry its own task parameters and one provenance."""
-    parts = []
+GRID_COLS = ["spec", "h", "test_year", "seed", "part", "ticker", "date", "y", "yhat", "c", "f", "code_id", "data_id",
+             "frozen_channels"]
+
+
+def load_grid(inv: pd.DataFrame, parts=("test",)) -> pd.DataFrame:
+    """Read exactly the inventory paths; every file must carry its own task parameters and one provenance.
+
+    Memory (Codex review of 5.12, B4): each file is checked whole, then only the rows of `parts` and the columns
+    GRID_COLS are kept, text columns as categories, so the 360 files (about 18 million rows with validation) fit
+    in the 4 GB of Nuvolos; the test rows of the grid are about 9 million."""
+    pieces = []
     for r in inv.itertuples():
         d = pd.read_csv(r.path, parse_dates=["date"])
         want = {"spec": r.spec, "h": r.h, "test_year": r.test_year, "seed": r.seed, "config": r.config,
@@ -51,14 +59,25 @@ def load_grid(inv: pd.DataFrame) -> pd.DataFrame:
                 raise ValueError(f"{r.path.name}: several values of {k}")
         if set(d["part"]) != {"val", "test"}:
             raise ValueError(f"{r.path.name}: parts {set(d['part'])}")
-        parts.append(d)
-    return pd.concat(parts, ignore_index=True)
+        d = d.loc[d["part"].isin(parts), GRID_COLS]
+        for k in ("spec", "part", "ticker", "code_id", "data_id", "frozen_channels"):
+            d[k] = d[k].astype(str).astype("category")
+        for k in ("h", "test_year", "seed"):
+            d[k] = d[k].astype("int16")
+        pieces.append(d)
+    out = pd.concat(pieces, ignore_index=True)       # categories differ across files: text columns become object
+    return out.astype({k: "category" for k in ("spec", "part", "ticker", "code_id", "data_id", "frozen_channels")})
+
+
+def plain(g: pd.DataFrame) -> pd.DataFrame:
+    """Subset of the grid with ordinary columns (categories would make groupby return empty combinations)."""
+    return g.astype({k: str for k in ("spec", "part", "ticker") if k in g}).astype({k: int for k in ("h", "test_year", "seed") if k in g})
 
 
 def check_provenance(grid: pd.DataFrame, tune: pd.DataFrame, panel: pd.DataFrame) -> dict:
     """One code and one data identity for the whole grid; data = the full panel; tuning = same code, data =
     the panel cut at 31.12.2007 (its own identity)."""
-    code, data = grid["code_id"].unique(), grid["data_id"].unique()
+    code, data = grid["code_id"].astype(str).unique(), grid["data_id"].astype(str).unique()
     if len(code) != 1 or len(data) != 1:
         raise ValueError(f"grid with several code or data identities: {list(code)}, {list(data)}")
     with tempfile.TemporaryDirectory() as tmp:
@@ -131,7 +150,7 @@ def main(out: Path = FORECASTS, tables: Path = TABLES) -> None:
             har = pd.read_csv(Path(out) / f"har_{kind}_{name}_h{h}.csv.gz", comment="#", parse_dates=["date"])
             fc[(f"HAR* {name}", h)] = add_losses(with_target(har, panel, h, range(2008, 2027), f"HAR* {name}"))
         for spec in SPECS:
-            g = grid[(grid["spec"] == spec) & (grid["h"] == h) & (grid["part"] == "test")]
+            g = plain(grid[(grid["spec"] == spec) & (grid["h"] == h) & (grid["part"] == "test")])
             m = with_target(aggregate_seeds(g), panel, h, years_of(spec), spec)
             align.append({"spec": spec, "h": h, "rows": len(m), "dates": m["date"].nunique(), "first": m["date"].min().date(),
                           "last": m["date"].max().date(), "keys_equal_expected": True, "max_abs_dy": m.attrs["max_abs_dy"]})
@@ -159,7 +178,7 @@ def main(out: Path = FORECASTS, tables: Path = TABLES) -> None:
     write_csv(pd.DataFrame(expl).assign(holm="outside Holm (exploratory)"), Path(tables) / "dm_lstm_fed.csv", note="exploratory, list B5")
     write_csv(pd.DataFrame(losses), Path(tables) / "lstm_losses.csv", note="test losses, mean over stocks then dates")
     write_csv(pd.DataFrame(align), Path(tables) / "lstm_alignment.csv", note="keys equal to the expected test keys")
-    fr = grid.groupby(["spec", "h", "test_year"])["frozen_channels"].first().reset_index()
+    fr = grid.groupby(["spec", "h", "test_year"], observed=True)["frozen_channels"].first().reset_index()
     write_csv(fr, Path(tables) / "lstm_frozen_channels.csv", note="Q17a")
     with pd.option_context("display.width", 220, "display.max_columns", 20):
         for t in ("lstm_alignment", "lstm_losses", "dm_main_t1_t4", "dm_t1_t4_without_floored", "dm_lstm_fed"):

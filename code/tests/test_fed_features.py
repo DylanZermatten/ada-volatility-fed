@@ -94,5 +94,27 @@ def test_indicators_by_hand(dates, meeting, publication, before1, before5, pub5)
 
 
 def test_sep_next_zero_before_first_sep(dates):
+    """No SEP event is known before the press release of 14.11.2007, 9:10 a.m. (Codex review of 5.12, B2)."""
     for h in (1, 5):
-        assert (ff.sep_next_h(dates, h)[dates < T("2007-11-13")] == 0).all()
+        assert (ff.sep_next_h(dates, h)[dates < T("2007-11-14")] == 0).all()
+
+
+def test_first_sep_counts_from_its_announcement(dates):
+    """Close of 13.11.2007: the first SEP (published 20.11) was not yet announced; close of 14.11: it was."""
+    s5, s1 = ff.sep_next_h(dates, 5), ff.sep_next_h(dates, 1)
+    assert s5[T("2007-11-13")] == 0 and s5[T("2007-11-14")] == 1
+    assert list(s5.index[(s5 == 1) & (s5.index < T("2007-11-20"))]) == [T(d) for d in
+                                                                        ("2007-11-14", "2007-11-15", "2007-11-16", "2007-11-19")]
+    assert s1[T("2007-11-19")] == 1 and s1[T("2007-11-16")] == 0 and s5[T("2007-11-20")] == 0
+
+
+def test_minutes_release_used_by_sep_next_is_coherent():
+    """Codex review of 5.12, m5: the minutes dates that sep_next_h uses (SEP meetings before 27.04.2011) all fall
+    20 or 21 days after the meeting. The only incoherent row of the raw calendar (meeting of 9.12.2026, minutes
+    read as 19.02.2025, future meeting at the snapshot date) is never used."""
+    cal = ff.load_calendar()
+    used = cal[(cal["sep"] == 1) & (cal["scheduled"] == 1) & (cal["date"] < ff.SEP_ON_MEETING_DAY)]
+    gap = (used["minutes_release"] - used["date"]).dt.days
+    assert len(used) > 0 and gap.between(20, 21).all(), gap.describe()
+    bad = cal[cal["minutes_release"] < cal["date"]]
+    assert list(bad["date"]) == [T("2026-12-09")]

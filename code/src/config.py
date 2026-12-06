@@ -65,6 +65,7 @@ VAL_DATES = 252                  # last common dates of the purged sample
 # --- Seeds.
 SEED = 42
 LSTM_SEEDS = (SEED, SEED + 1, SEED + 2)
+DRAW_SEED = SEED                 # robustness R3: draw of 100 stocks among the 367 (P-029)
 
 
 def set_seeds(seed: int = SEED) -> None:

@@ -1,3 +1,6 @@
+# created: 2026-12-05T22:05:16
+# commit: 9bd8fe0bbe6f0aa48cbe7ed0be15195f8c5dafa3 + uncommitted changes
+# note: Table 1, sample filters
 step,rows
 raw prices (503 tickers),2780092
 panel of 100 tickers,624900

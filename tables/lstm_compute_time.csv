@@ -1,7 +1,7 @@
-# created: 2026-12-02T14:40:48
-# commit: 77c388624df11aff77d10da43e937e79da255865 + uncommitted changes
+# created: 2026-12-06T01:50:23
+# commit: 9bd8fe0bbe6f0aa48cbe7ed0be15195f8c5dafa3 + uncommitted changes
 # note: computing time of each LSTM run
-run,config,horizons,tasks,trained,skipped,busy,wall_seconds,task_seconds_sum,processes,protocol,machine,finished
+run,config,horizons,tasks,trained,skipped,waited,wall_seconds,task_seconds_sum,processes,protocol,machine,finished
 grid base,u32-lr0.001-d0,1,57,57,0,0,2547,7548,3,2026-12-02-review,"Darwin x86_64, 1 PyTorch thread per process",2026-12-02 12:03
 grid base,u16-lr0.001-d0,5,57,57,0,0,1228,3532,3,2026-12-02-review,"Darwin x86_64, 1 PyTorch thread per process",2026-12-02 12:23
 grid calendar,u32-lr0.001-d0,1,57,57,0,0,2971,8684,3,2026-12-02-review,"Darwin x86_64, 1 PyTorch thread per process",2026-12-02 13:13
@@ -10,3 +10,11 @@ grid calendar08,u32-lr0.001-d0,1,33,33,0,0,1380,3987,3,2026-12-02-review,"Darwin
 grid calendar08,u16-lr0.001-d0,5,33,33,0,0,663,1918,3,2026-12-02-review,"Darwin x86_64, 1 PyTorch thread per process",2026-12-02 14:08
 grid calendar_sep,u32-lr0.001-d0,1,33,33,0,0,1257,3630,3,2026-12-02-review,"Darwin x86_64, 1 PyTorch thread per process",2026-12-02 14:29
 grid calendar_sep,u16-lr0.001-d0,5,33,33,0,0,664,1926,3,2026-12-02-review,"Darwin x86_64, 1 PyTorch thread per process",2026-12-02 14:40
+grid base,u32-lr0.001-d0,1,57,57,0,0,2636,7790,3,2026-12-02-review,"Darwin x86_64, 1 PyTorch thread per process",2026-12-05 23:03
+grid base,u16-lr0.001-d0,5,57,57,0,0,1308,3744,3,2026-12-02-review,"Darwin x86_64, 1 PyTorch thread per process",2026-12-05 23:25
+grid calendar,u32-lr0.001-d0,1,57,57,0,0,2946,8589,3,2026-12-02-review,"Darwin x86_64, 1 PyTorch thread per process",2026-12-06 00:14
+grid calendar,u16-lr0.001-d0,5,57,57,0,0,1392,4085,3,2026-12-02-review,"Darwin x86_64, 1 PyTorch thread per process",2026-12-06 00:37
+grid calendar08,u32-lr0.001-d0,1,33,33,0,0,1481,4259,3,2026-12-02-review,"Darwin x86_64, 1 PyTorch thread per process",2026-12-06 01:02
+grid calendar08,u16-lr0.001-d0,5,33,33,0,0,707,2031,3,2026-12-02-review,"Darwin x86_64, 1 PyTorch thread per process",2026-12-06 01:14
+grid calendar_sep,u32-lr0.001-d0,1,33,33,0,0,1542,4461,3,2026-12-02-review,"Darwin x86_64, 1 PyTorch thread per process",2026-12-06 01:39
+grid calendar_sep,u16-lr0.001-d0,5,33,33,0,0,639,1840,3,2026-12-02-review,"Darwin x86_64, 1 PyTorch thread per process",2026-12-06 01:50

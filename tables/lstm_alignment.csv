@@ -1,5 +1,5 @@
-# created: 2026-12-02T23:19:00
-# commit: 77c388624df11aff77d10da43e937e79da255865 + uncommitted changes
+# created: 2026-12-06T10:34:06
+# commit: 9bd8fe0bbe6f0aa48cbe7ed0be15195f8c5dafa3 + uncommitted changes
 # note: keys equal to the expected test keys
 spec,h,rows,dates,first,last,keys_equal_expected,max_abs_dy
 base,1,473800,4738,2008-01-02,2026-10-30,True,1.7763568394002505e-15

@@ -76,6 +76,11 @@ def meetings_in(mask: pd.Series, win: pd.Series, h: int, calendar: pd.DatetimeIn
     return len(met)
 
 
+# Codex review of 5.12, m4: the Newey-West lags of a cell count retained dates (event time: the last day of one
+# window and the first day of the next are neighbours); below MIN_DM_DATES dates no DM p-value is reported.
+MIN_DM_DATES = 30
+
+
 def cell_table(fc: dict, pairs: dict, cells: dict, win: pd.Series, h: int, calendar: pd.DatetimeIndex) -> pd.DataFrame:
     """Per cell: dates, meetings, mean losses of each model of each pair (mean over stocks, then dates), mean
     difference A - B and, except for 'other days', the DM test on the cell's dates (list B5, outside Holm)."""
@@ -93,9 +98,11 @@ def cell_table(fc: dict, pairs: dict, cells: dict, win: pd.Series, h: int, calen
                 lb = B[B["date"].isin(keep_dates)].groupby("date")[loss].mean().mean()
                 row = {"cell": cell, "test": test, "A": a, "B": b, "h": h, "loss": loss, "dates": sub["date"].nunique(),
                        "meetings": meetings_in(mask, win, h, calendar), "loss_A": la, "loss_B": lb, "mean_diff": la - lb}
-                if cell != "other days":
+                if cell != "other days" and row["dates"] >= MIN_DM_DATES:
                     dm = dm_pair(A, B, h, loss, keep)
                     row.update({"dm_stat": dm["stat"], "dm_p": dm["pvalue"], "dm_lag": dm["lag"]})
+                elif cell != "other days":
+                    row["dm_note"] = f"fewer than {MIN_DM_DATES} dates: means only, no DM test"
                 rows.append(row)
     return pd.DataFrame(rows)
 
@@ -171,18 +178,24 @@ def error_rows(models: dict, panel: pd.DataFrame, universe: pd.DataFrame, h: int
     r["rv22_quintile"] = 1 + np.searchsorted(edges_rv, r["rv22"].to_numpy(), side="right")
     r["surprise_group"] = np.select([r["surprise"] >= edges_s[1], r["surprise"] <= edges_s[0]],
                                     ["peaks (top decile)", "calm returns (bottom decile)"], "middle")
-    return r.assign(year=r["date"].dt.year)
+    return r.assign(year=r["date"].dt.year)            # year of the origin (18 origins at h = 1 forecast the next year)
 
 
 def worst_dates(rows: pd.DataFrame, panel: pd.DataFrame, h: int, ref: str, other: str, n: int = 10) -> pd.DataFrame:
-    """Q24a: the n dates with the highest daily mean QLIKE of `ref`, with `other` alongside and the number of stocks
-    whose target period contains a floored day."""
+    """Q24a: the n forecast origins with the highest daily mean QLIKE of `ref`, with `other` alongside, the MSE of
+    both (item 1), the target period t+1..t+h (Q21a: a loss belongs to the period it forecasts; Codex review of
+    5.12, m1) and the number of stocks whose target period contains a floored day."""
     from .evaluation import floored_target
-    daily = rows.groupby(["date", "model"])["qlike"].mean().unstack()
-    top = daily.sort_values(ref, ascending=False).head(n)
+    daily = rows.groupby(["date", "model"])[["qlike", "mse"]].mean().unstack()
+    top = daily.sort_values(("qlike", ref), ascending=False).head(n)
+    days = pd.DatetimeIndex(np.sort(panel["date"].unique()))
+    pos = days.get_indexer(top.index)
+    assert (pos >= 0).all() and (pos + h < len(days)).all()
     fl = floored_target(panel, h)
     fl = fl[fl].reset_index().groupby("date").size()
-    return pd.DataFrame({"date": top.index.date, f"qlike_{ref}": top[ref].to_numpy(), f"qlike_{other}": top[other].to_numpy(),
+    return pd.DataFrame({"origin": top.index.date, "target_start": days[pos + 1].date, "target_end": days[pos + h].date,
+                         f"qlike_{ref}": top[("qlike", ref)].to_numpy(), f"qlike_{other}": top[("qlike", other)].to_numpy(),
+                         f"mse_{ref}": top[("mse", ref)].to_numpy(), f"mse_{other}": top[("mse", other)].to_numpy(),
                          "stocks_with_floored_target": fl.reindex(top.index).fillna(0).astype(int).to_numpy()})
 
 

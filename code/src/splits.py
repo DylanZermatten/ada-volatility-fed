@@ -35,7 +35,9 @@ def window_split(panel: pd.DataFrame, h: int, test_year: int, require_test: bool
     assert target_end[val].max() <= cutoff
     assert (cutoff < panel.loc[test, "date"].min()) if test.any() else not require_test, "no test rows"
     assert not (train & val).any() and not ((train | val) & test).any()
-    return {"train": train, "val": val, "test": test, "val_start": val_dates[0], "cutoff": cutoff}
+    # purged: every usable origin whose target ends by the cutoff, before the train / validation split; it also
+    # holds the h last origins before validation, whose target reaches into it (R5, Codex review of 5.12, B3)
+    return {"train": train, "val": val, "test": test, "purged": purged, "val_start": val_dates[0], "cutoff": cutoff}
 
 
 def norm_stats(panel: pd.DataFrame, train: pd.Series, col: str = "gk", window: int = 22) -> pd.DataFrame:

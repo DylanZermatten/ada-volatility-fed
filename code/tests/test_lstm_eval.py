@@ -79,12 +79,14 @@ def test_load_grid_reads_only_inventory_paths_and_checks_parameters(tmp_path):
     from src.config import MAX_EPOCHS
     from src.run_parallel import PROTOCOL
     good = {"spec": "base", "h": 1, "test_year": 2008, "seed": 42, "config": "u32-lr0.001-d0", "protocol": PROTOCOL,
-            "max_epochs": MAX_EPOCHS, "code_id": "a", "data_id": "b", "frozen_channels": "none", "c": 1.1}
+            "max_epochs": MAX_EPOCHS, "code_id": "a", "data_id": "b", "frozen_channels": "none", "c": 1.1,
+            "ticker": "A", "y": -8.0, "yhat": -8.1, "f": 1.1 * np.exp(-8.1)}
     f = tmp_path / "lstm_base_u32-lr0.001-d0_h1_2008_seed42.csv.gz"
     pd.DataFrame([{**good, "part": "val", "date": "2007-12-03"}, {**good, "part": "test", "date": "2008-01-02"}]).to_csv(f, index=False)
     (tmp_path / "lstm_base_u32-lr0.001-d0_h1_2030_seed42.csv.gz").write_text("stray file never read")
     inv = pd.DataFrame([{"spec": "base", "h": 1, "test_year": 2008, "seed": 42, "config": "u32-lr0.001-d0", "path": f}])
-    assert len(le.load_grid(inv)) == 2
+    assert len(le.load_grid(inv)) == 1 and set(le.load_grid(inv)["part"]) == {"test"}      # test rows only (B4)
+    assert len(le.load_grid(inv, parts=("val", "test"))) == 2
     pd.read_csv(f).assign(seed=43).to_csv(f, index=False)                 # wrong parameter inside the file
     with pytest.raises(ValueError):
         le.load_grid(inv)

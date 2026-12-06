@@ -1,0 +1,9 @@
+# created: 2026-12-02T10:11:59
+# commit: 77c388624df11aff77d10da43e937e79da255865 + uncommitted changes
+# note: computing time of each LSTM run
+run,config,horizons,tasks,trained,skipped,wall_seconds,task_seconds_sum,processes,machine,finished
+"grid base (night of 1-2.12, recorded from its log)",u32-lr0.001-d0,1 5,114,111,3,5163,,3,"Darwin x86_64, 1 PyTorch thread per process",2026-12-02 00:43
+tuning (recorded from its log),4 configurations,1 5,24,18,6,339,,3,"Darwin x86_64, 1 PyTorch thread per process",2026-12-02 08:42
+grid calendar h=1 (recorded from its log),u32-lr0.001-d0,1,57,57,0,3020,,3,"Darwin x86_64, 1 PyTorch thread per process",2026-12-02 09:33
+grid base,u16-lr0.001-d0,5,57,54,3,2059,6047.0,3,"Darwin x86_64, 1 PyTorch thread per process",2026-12-02 10:08
+grid calendar,u16-lr0.001-d0,5,57,57,0,2121,6288.0,3,"Darwin x86_64, 1 PyTorch thread per process",2026-12-02 10:11

@@ -1,5 +1,5 @@
-# created: 2026-12-02T23:15:47
-# commit: 77c388624df11aff77d10da43e937e79da255865 + uncommitted changes
+# created: 2026-12-06T10:30:47
+# commit: 9bd8fe0bbe6f0aa48cbe7ed0be15195f8c5dafa3 + uncommitted changes
 # note: expected grid tasks
 spec,h,test_year,seed,config,path,present
 base,1,2008,42,u32-lr0.001-d0,lstm_base_u32-lr0.001-d0_h1_2008_seed42.csv.gz,True
