@@ -1,5 +1,5 @@
-# created: 2026-12-06T10:36:46
-# commit: 9bd8fe0bbe6f0aa48cbe7ed0be15195f8c5dafa3 + uncommitted changes
+# created: 2026-12-06T11:41:40
+# commit: dafa7fea593189e71154e9aa90b69aac7f986306 + uncommitted changes
 # note: Q25a; 20 quantile bins of the fitted log variance
 bin,rows,fitted_mean,resid_mean,resid_sd,h
 0,23690,-10.241191345996691,0.05529297953069423,0.727364373808174,1

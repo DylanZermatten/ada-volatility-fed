@@ -1,5 +1,5 @@
-# created: 2026-12-06T10:36:25
-# commit: 9bd8fe0bbe6f0aa48cbe7ed0be15195f8c5dafa3 + uncommitted changes
+# created: 2026-12-06T11:41:19
+# commit: dafa7fea593189e71154e9aa90b69aac7f986306 + uncommitted changes
 # note: Q24a; signed_log_error = mean of ln f - y; losses = mean over rows; year = year of the forecast origin
 h,by,group,model,rows,dates,qlike,mse,signed_log_error
 1,year,2008,HAR*,25300,253,0.36742200177980217,4.9801159622504274e-05,0.12942541549654124

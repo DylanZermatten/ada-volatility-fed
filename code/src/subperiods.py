@@ -77,7 +77,7 @@ def meetings_in(mask: pd.Series, win: pd.Series, h: int, calendar: pd.DatetimeIn
 
 
 # Codex review of 5.12, m4: the Newey-West lags of a cell count retained dates (event time: the last day of one
-# window and the first day of the next are neighbours); below MIN_DM_DATES dates no DM p-value is reported.
+# window and the first day of the next are neighbours); below MIN_DM_DATES dates the p-value is reported with a warning (decision of 6.12).
 MIN_DM_DATES = 30
 
 
@@ -98,11 +98,11 @@ def cell_table(fc: dict, pairs: dict, cells: dict, win: pd.Series, h: int, calen
                 lb = B[B["date"].isin(keep_dates)].groupby("date")[loss].mean().mean()
                 row = {"cell": cell, "test": test, "A": a, "B": b, "h": h, "loss": loss, "dates": sub["date"].nunique(),
                        "meetings": meetings_in(mask, win, h, calendar), "loss_A": la, "loss_B": lb, "mean_diff": la - lb}
-                if cell != "other days" and row["dates"] >= MIN_DM_DATES:
+                if cell != "other days":
                     dm = dm_pair(A, B, h, loss, keep)
                     row.update({"dm_stat": dm["stat"], "dm_p": dm["pvalue"], "dm_lag": dm["lag"]})
-                elif cell != "other days":
-                    row["dm_note"] = f"fewer than {MIN_DM_DATES} dates: means only, no DM test"
+                    if row["dates"] < MIN_DM_DATES:
+                        row["dm_note"] = f"fewer than {MIN_DM_DATES} dates: p-value unreliable (asymptotic test on few dates)"
                 rows.append(row)
     return pd.DataFrame(rows)
 

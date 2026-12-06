@@ -1,5 +1,5 @@
-# created: 2026-12-06T10:36:19
-# commit: 9bd8fe0bbe6f0aa48cbe7ed0be15195f8c5dafa3 + uncommitted changes
+# created: 2026-12-06T11:41:12
+# commit: dafa7fea593189e71154e9aa90b69aac7f986306 + uncommitted changes
 # note: analysis plan item 5, Q23a
 stat,pvalue,n_window_days,n_other_days,meetings,first_target,last_target,sd_window,sd_other,n_rows,gp_triggered
 0.407499046156772,0.5233399913066654,141,1347,47,2002-02-04,2007-12-31,0.3134790205396771,0.3093548031280744,148800,False

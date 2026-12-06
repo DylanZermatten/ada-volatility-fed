@@ -1,5 +1,5 @@
-# created: 2026-12-06T10:36:46
-# commit: 9bd8fe0bbe6f0aa48cbe7ed0be15195f8c5dafa3 + uncommitted changes
+# created: 2026-12-06T11:41:40
+# commit: dafa7fea593189e71154e9aa90b69aac7f986306 + uncommitted changes
 # note: Q25a; ACF of each stock's test residuals, mean over stocks
 lag,mean_acf,h
 0,1.0,1
